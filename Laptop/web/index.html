@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <title>ClipSync</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-pill.live { color: #34d399; background: rgba(16, 185, 129, 0.14); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    main { max-width: 720px; margin: 0 auto; padding: 14px 14px 40px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    textarea:focus, input:focus { border-color: var(--primary); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button, .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    button.teal { background: #0d9488; }
+    button.danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .feed { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .badge.text { background: #2563eb; }
+    .badge.image { background: #7c3aed; }
+    .badge.file { background: #0d9488; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .item-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0 0 10px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .item-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 10px;
+      background: #0f172a;
+    }
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+    .synced-pill { font-size: 12px; font-weight: 700; color: #34d399; }
+    .dl-progress-wrap { margin-top: 8px; }
+    .dl-track { width: 100%; height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .dl-fill { height: 100%; background: #10b981; width: 0%; transition: width 0.1s linear; }
+    .dl-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>📋 ClipSync</span>
+    </div>
+    <div id="statusPill" class="status-pill">
+      <span class="dot"></span>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Pairing screen -->
+    <section id="pairSection" class="card hidden">
+      <h2 style="margin:0 0 6px;font-size:18px;">Pair with Laptop</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">
+        Enter the 6-digit PIN shown on your PC ClipSync window (or scan the QR code).
+      </p>
+      <input id="pinInput" type="text" inputmode="numeric" maxlength="10" placeholder="Enter 6-digit PIN" />
+      <div class="btn-row">
+        <button id="pairBtn" style="flex:1;">Connect</button>
+      </div>
+    </section>
+
+    <!-- Main sync workspace -->
+    <section id="appSection" class="hidden">
+      <div id="tapCopyBanner" class="card hidden" style="border-color:var(--primary);background:rgba(37,99,235,0.18);cursor:pointer;">
+        <div style="font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:4px;">NEW FROM PC — TAP TO COPY TO PHONE CLIPBOARD</div>
+        <div id="tapCopyPreview" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      </div>
+      <div class="card">
+        <textarea id="composeText" placeholder="Type, paste text/URL, or paste an image here to send straight to your PC clipboard..."></textarea>
+        <div class="btn-row">
+          <button id="sendTextBtn" style="flex:1;">Send to PC</button>
+          <button id="pasteSendBtn" class="secondary">Paste &amp; Send</button>
+          <button id="pickFileBtn" class="teal">Photo / File</button>
+          <input id="fileInput" type="file" class="hidden" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted);cursor:pointer;">
+          <input id="autoCopyToggle" type="checkbox" checked style="width:auto;accent-color:var(--primary);" />
+          Auto-copy new PC text to phone clipboard (browser permitting)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted);cursor:pointer;">
+          <input id="autoSendToggle" type="checkbox" checked style="width:auto;accent-color:var(--primary);" />
+          Auto-send phone clipboard to PC on focus (browser permitting)
+        </label>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 4px 10px;">
+        <span style="font-weight:700;font-size:15px;">Synced Clipboard</span>
+        <div style="display:flex;gap:8px;">
+          <button id="unpairBtn" class="secondary" style="padding:6px 10px;font-size:12px;">Unpair</button>
+          <button id="clearBtn" class="danger" style="padding:6px 10px;font-size:12px;">Clear All</button>
+        </div>
+      </div>
+
+      <div id="feed" class="feed"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get("token");
+    if (urlToken) {
+      localStorage.setItem("clipsync_token", urlToken);
+      window.history.replaceState({}, document.title, "/");
+    }
+
+    let token = localStorage.getItem("clipsync_token") || "";
+    let ws = null;
+    let items = [];
+    let pcName = "PC";
+    const deviceLabel = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? "iPhone"
+      : /Android/i.test(navigator.userAgent)
+      ? "Android"
+      : "Mobile Web";
+
+    const pairSection = document.getElementById("pairSection");
+    const appSection = document.getElementById("appSection");
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const feedEl = document.getElementById("feed");
+    const composeText = document.getElementById("composeText");
+    const fileInput = document.getElementById("fileInput");
+    const autoCopyToggle = document.getElementById("autoCopyToggle");
+    const autoSendToggle = document.getElementById("autoSendToggle");
+    const tapCopyBanner = document.getElementById("tapCopyBanner");
+    const tapCopyPreview = document.getElementById("tapCopyPreview");
+    let pendingBannerText = "";
+    let lastKnownPhoneText = "";
+    let lastKnownPhoneImgSig = "";
+    const autoCopiedIds = new Set();
+    const downloadStates = {};
+
+    async function copyTextToPhone(text, isAuto = false) {
+      try {
+        lastKnownPhoneText = text;
+        await navigator.clipboard.writeText(text);
+        tapCopyBanner.classList.add("hidden");
+        showToast(isAuto ? "Auto-copied from PC!" : "Copied to phone clipboard!");
+        return true;
+      } catch {
+        if (!isAuto) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          tapCopyBanner.classList.add("hidden");
+          showToast("Copied to clipboard!");
+          return true;
+        }
+        pendingBannerText = text;
+        tapCopyPreview.textContent = text;
+        tapCopyBanner.classList.remove("hidden");
+        return false;
+      }
+    }
+
+    tapCopyBanner.onclick = () => {
+      if (pendingBannerText) copyTextToPhone(pendingBannerText, false);
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function setStatus(live, label) {
+      statusPill.classList.toggle("live", live);
+      statusText.textContent = label;
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1048576).toFixed(1)} MB`;
+    }
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      } catch {
+        return "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderFeed() {
+      if (!items.length) {
+        feedEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No items yet. Copy text or a screenshot on your PC, or send something from here!</div>`;
+        return;
+      }
+      feedEl.innerHTML = items.map((item) => {
+        const fileUrl = item.file_url ? `${item.file_url}?token=${encodeURIComponent(token)}` : "";
+        let body = "";
+        let extraBtns = "";
+        let progressHtml = "";
+        const dlState = downloadStates[item.id];
+        if (item.type === "text") {
+          body = `<pre class="item-text">${escapeHtml(item.content)}</pre>`;
+          if (autoCopiedIds.has(item.id)) {
+            extraBtns = `<span class="synced-pill">✓ Synced to clipboard</span>`;
+          } else {
+            extraBtns = `<button class="copy-btn" data-id="${item.id}">Copy Text</button>`;
+          }
+        } else if (item.type === "image") {
+          body = `<img class="item-img" src="${fileUrl}" alt="${escapeHtml(item.content)}" loading="lazy" />`;
+          extraBtns = `<button class="btn dl-btn" data-id="${item.id}" ${dlState?.active ? "disabled" : ""}>${dlState?.active ? "Downloading..." : dlState?.done ? "Downloaded ✓" : "Download Image"}</button>`;
+        } else {
+          body = `<div style="font-weight:600;margin-bottom:10px;">📄 ${escapeHtml(item.content)}</div>`;
+          extraBtns = `<button class="btn teal dl-btn" data-id="${item.id}" ${dlState?.active ? "disabled" : ""}>${dlState?.active ? "Downloading..." : dlState?.done ? "Downloaded ✓" : "Download"}</button>`;
+        }
+        if (dlState && (dlState.active || dlState.done)) {
+          progressHtml = `
+            <div class="dl-progress-wrap">
+              <div class="dl-track"><div class="dl-fill" style="width:${dlState.pct || 0}%"></div></div>
+              <div class="dl-label">${escapeHtml(dlState.label || "")}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="item">
+            <div class="item-head">
+              <div>
+                <span class="badge ${item.type}">${item.type}</span>
+                <span class="meta"> ${escapeHtml(item.source_device)} • ${formatSize(item.size)} • ${formatTime(item.created_at)}</span>
+              </div>
+              <button class="danger del-btn" data-id="${item.id}" style="padding:4px 9px;font-size:12px;">✕</button>
+            </div>
+            ${body}
+            <div class="btn-row" style="margin-top:0;">${extraBtns}</div>
+            ${progressHtml}
+          </div>
+        `;
+      }).join("");
+
+      feedEl.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          const item = items.find((i) => i.id === btn.dataset.id);
+          if (!item) return;
+          const ok = await copyTextToPhone(item.content, false);
+          if (ok) {
+            autoCopiedIds.add(item.id);
+            renderFeed();
+          }
+        };
+      });
+
+      feedEl.querySelectorAll(".dl-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const item = items.find((i) => i.id === btn.dataset.id);
+          if (!item || !item.file_url) return;
+          downloadItemWithProgress(item);
+        };
+      });
+
+      feedEl.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          await fetch(`/api/items/${btn.dataset.id}?token=${encodeURIComponent(token)}`, { method: "DELETE" });
+        };
+      });
+    }
+
+    function downloadItemWithProgress(item) {
+      const url = `${item.file_url}?token=${encodeURIComponent(token)}&download=1`;
+      downloadStates[item.id] = { active: true, done: false, pct: 0, label: "Starting download..." };
+      renderFeed();
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.responseType = "blob";
+      xhr.onprogress = (ev) => {
+        const total = ev.lengthComputable ? ev.total : item.size || 0;
+        const pct = total > 0 ? Math.min(100, Math.round((ev.loaded / total) * 100)) : 50;
+        downloadStates[item.id] = {
+          active: true,
+          done: false,
+          pct,
+          label: `${pct}% • ${formatSize(ev.loaded)}${total > 0 ? " / " + formatSize(total) : ""}`,
+        };
+        renderFeed();
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const blobUrl = URL.createObjectURL(xhr.response);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = item.content || "download";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+          downloadStates[item.id] = { active: false, done: true, pct: 100, label: `100% • Downloaded` };
+          showToast("Download complete!");
+        } else {
+          downloadStates[item.id] = { active: false, done: false, pct: 0, label: "Download failed" };
+          showToast("Download failed");
+        }
+        renderFeed();
+      };
+      xhr.onerror = () => {
+        downloadStates[item.id] = { active: false, done: false, pct: 0, label: "Network error" };
+        showToast("Download error");
+        renderFeed();
+      };
+      xhr.send();
+    }
+
+    function connectWS() {
+      if (!token) {
+        pairSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        setStatus(false, "Not Paired");
+        return;
+      }
+      pairSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(token)}&device=${encodeURIComponent(deviceLabel)}`);
+
+      ws.onopen = () => setStatus(true, `Live • ${pcName}`);
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === "init") {
+          items = msg.items || [];
+          pcName = msg.device_name || "PC";
+          setStatus(true, msg.paused ? `Paused • ${pcName}` : `Live • ${pcName}`);
+          renderFeed();
+        } else if (msg.event === "new_item") {
+          items = [msg.item, ...items.filter((x) => x.id !== msg.item.id)];
+          if (
+            autoCopyToggle.checked &&
+            msg.item.type === "text" &&
+            msg.item.source_device !== deviceLabel
+          ) {
+            copyTextToPhone(msg.item.content, true).then((ok) => {
+              if (ok) autoCopiedIds.add(msg.item.id);
+              renderFeed();
+            });
+          } else {
+            renderFeed();
+          }
+        } else if (msg.event === "delete_item") {
+          items = items.filter((x) => x.id !== msg.id);
+          renderFeed();
+        } else if (msg.event === "clear_history") {
+          items = [];
+          renderFeed();
+        } else if (msg.event === "status") {
+          setStatus(true, msg.paused ? `Paused • ${pcName}` : `Live • ${pcName}`);
+        }
+      };
+      ws.onclose = (ev) => {
+        if (ev.code === 4401) {
+          localStorage.removeItem("clipsync_token");
+          token = "";
+          connectWS();
+          return;
+        }
+        setStatus(false, "Reconnecting...");
+        setTimeout(connectWS, 1500);
+      };
+    }
+
+    async function sendText(text) {
+      if (!text.trim()) return;
+      const res = await fetch(`/api/text?token=${encodeURIComponent(token)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, source_device: deviceLabel }),
+      });
+      if (res.ok) {
+        composeText.value = "";
+        showToast("Sent to PC clipboard!");
+      } else {
+        showToast("Failed to send");
+      }
+    }
+
+    async function uploadFile(file) {
+      const fd = new FormData();
+      fd.append("file", file, file.name || "image.png");
+      fd.append("source_device", deviceLabel);
+      showToast("Uploading...");
+      const res = await fetch(`/api/upload?token=${encodeURIComponent(token)}`, { method: "POST", body: fd });
+      if (res.ok) showToast("Synced to PC!");
+      else showToast("Upload failed");
+    }
+
+    document.getElementById("pairBtn").onclick = async () => {
+      const pin = document.getElementById("pinInput").value.trim();
+      const res = await fetch("/api/pair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin, device_name: deviceLabel }),
+      });
+      if (!res.ok) {
+        showToast("Incorrect PIN");
+        return;
+      }
+      const data = await res.json();
+      token = data.token;
+      pcName = data.device_name || "PC";
+      localStorage.setItem("clipsync_token", token);
+      connectWS();
+    };
+
+    document.getElementById("sendTextBtn").onclick = () => sendText(composeText.value);
+
+    async function syncPhoneClipboard(notifyIfEmpty) {
+      if (!token) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.read) {
+          const clipItems = await navigator.clipboard.read();
+          for (const ci of clipItems) {
+            const imgType = ci.types.find((t) => t.startsWith("image/"));
+            if (imgType) {
+              const blob = await ci.getType(imgType);
+              const sig = `${imgType}:${blob.size}`;
+              if (sig !== lastKnownPhoneImgSig || notifyIfEmpty) {
+                lastKnownPhoneImgSig = sig;
+                const ext = imgType.split("/")[1] || "png";
+                await uploadFile(new File([blob], `phone_clip.${ext}`, { type: imgType }));
+                return;
+              }
+            }
+          }
+        }
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            if (clipText !== lastKnownPhoneText || notifyIfEmpty) {
+              lastKnownPhoneText = clipText;
+              await sendText(clipText);
+            }
+            return;
+          }
+        }
+        if (notifyIfEmpty) showToast("Clipboard is empty");
+      } catch {
+        if (notifyIfEmpty) showToast("Tap inside text box & paste manually");
+      }
+    }
+
+    document.getElementById("pasteSendBtn").onclick = () => syncPhoneClipboard(true);
+
+    window.addEventListener("focus", () => {
+      if (autoSendToggle.checked) syncPhoneClipboard(false);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && autoSendToggle.checked) {
+        syncPhoneClipboard(false);
+      }
+    });
+
+    document.getElementById("pickFileBtn").onclick = () => fileInput.click();
+    fileInput.onchange = () => {
+      if (fileInput.files && fileInput.files[0]) uploadFile(fileInput.files[0]);
+      fileInput.value = "";
+    };
+
+    composeText.addEventListener("paste", (e) => {
+      const fileItem = Array.from(e.clipboardData?.items || []).find((it) => it.kind === "file");
+      if (fileItem) {
+        e.preventDefault();
+        const f = fileItem.getAsFile();
+        if (f) uploadFile(f);
+      }
+    });
+
+    document.getElementById("clearBtn").onclick = () =>
+      fetch(`/api/items?token=${encodeURIComponent(token)}`, { method: "DELETE" });
+
+    document.getElementById("unpairBtn").onclick = () => {
+      localStorage.removeItem("clipsync_token");
+      token = "";
+      if (ws) ws.close();
+      connectWS();
+    };
+
+    connectWS();
+  </script>
+</body>
+</html>

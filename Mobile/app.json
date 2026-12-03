@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "ClipSync",
+    "slug": "clipsync-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#0b1120"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.clipsync.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan the ClipSync QR code shown on your PC.",
+        "NSPhotoLibraryUsageDescription": "Send photos and screenshots to your PC clipboard.",
+        "NSLocalNetworkUsageDescription": "Connect to ClipSync running on your local Wi-Fi.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true,
+          "NSAllowsArbitraryLoads": true
+        }
+      }
+    },
+    "android": {
+      "package": "com.clipsync.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#2563eb"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.INTERNET",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "./plugins/withCleartextTraffic",
+      "./plugins/withBackgroundSync",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow ClipSync to scan the pairing QR code on your PC."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow ClipSync to pick photos to sync to your PC."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7aea22de-20ed-4d31-8e12-fee4a071aa86"
+      }
+    }
+  }
+}

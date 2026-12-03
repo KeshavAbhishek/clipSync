@@ -1,0 +1,11 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+websockets==17.4
+python-multipart==0.0.34
+pystray==0.19.5
+qrcode==8.2
+pillow==13.0.0
+customtkinter==6.0.0
+pyinstaller==6.22.3
+pytest==9.2.0
+httpx==0.29.0

@@ -1,0 +1,57 @@
+# Python / Windows Desktop
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+*.spec
+ClipSyncData/
+received_files/
+
+# Built Binaries (distributed via GitHub Releases)
+*.exe
+*.apk
+*.aab
+
+# Mobile / Expo / React Native / Android / iOS
+node_modules/
+.expo/
+.gradle/
+.gradle-dist/
+.cxx/
+android/
+ios/
+web-build/
+local.properties
+tsconfig.tsbuildinfo
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Environment / Logs / Temp
+.env
+.env.*
+*.log
+*.tmp
+*.swp
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
