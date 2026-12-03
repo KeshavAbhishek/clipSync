@@ -16,8 +16,8 @@ ClipSyncData/
 received_files/
 
 # Built Binaries (distributed via GitHub Releases)
-*.exe
-*.apk
+# *.exe
+# *.apk
 *.aab
 
 # Mobile / Expo / React Native / Android / iOS
