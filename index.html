@@ -3,88 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClipSync — Real-Time Phone &amp; Laptop Clipboard Sync</title>
-  <meta name="description" content="Sync text, URLs, screenshots, and files instantaneously between your Windows PC and Android/iOS phone over local Wi-Fi — zero cloud, zero accounts." />
+  <title>ClipSync — Local Wi-Fi Clipboard Sync</title>
+  <meta name="description" content="Sync text, URLs, screenshots, and files between Windows and Android/iOS over local Wi-Fi." />
   <script>
     (function () {
       var saved = null;
       try { saved = localStorage.getItem("clipsync_theme"); } catch (e) {}
-      var theme = saved || "light";
-      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.setAttribute("data-theme", saved || "light");
     })();
   </script>
   <style>
     :root {
-      --bg: #060a13;
-      --bg-elevated: #0c1322;
-      --card: #111a2e;
-      --card-hover: #16213a;
-      --border: #1e2d4a;
-      --border-bright: #2e4570;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
       --subtle: #64748b;
-      --nav-bg: rgba(6, 10, 19, 0.85);
-      --grid-line: rgba(30, 45, 74, 0.22);
-      --hero-glow: rgba(59, 130, 246, 0.18);
-      --pill-bg: rgba(17, 26, 46, 0.8);
-      --pill-text: #93c5fd;
-      --kicker-text: #60a5fa;
-      --tag-text: #cbd5e1;
-      --step-active-bg: rgba(37, 99, 235, 0.16);
-      --step-active-text: #dbeafe;
-      --explain-bg: rgba(17, 26, 46, 0.85);
-      --explain-text: #cbd5e1;
-      --svg-box-bg: #080d18;
-      --shell-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-      --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --blue-chip-text: #93c5fd;
-      --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
-      --emerald-chip-text: #6ee7b7;
-      --violet: #8b5cf6;
-      --violet-soft: rgba(139, 92, 246, 0.14);
-      --violet-chip-text: #c4b5fd;
-      --amber-chip-bg: rgba(245, 158, 11, 0.14);
-      --amber-chip-text: #fcd34d;
-      --teal: #14b8a6;
-      --amber: #f59e0b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --svg-canvas: #f8fafc;
+      --svg-card: #ffffff;
+      --svg-muted-box: #f1f5f9;
+      --svg-stroke: #cbd5e1;
+      --svg-text: #0f172a;
+      --svg-sub: #475569;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
-    [data-theme="light"] {
-      --bg: #f8fafc;
-      --bg-elevated: #ffffff;
-      --card: #f1f5f9;
-      --card-hover: #e2e8f0;
-      --border: #e2e8f0;
-      --border-bright: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
+    [data-theme="dark"] {
+      --bg: #0b0e14;
+      --surface: #121620;
+      --surface-2: #181e2c;
+      --border: #232b3e;
+      --border-strong: #323e59;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --subtle: #64748b;
-      --nav-bg: rgba(248, 250, 252, 0.88);
-      --grid-line: rgba(148, 163, 184, 0.18);
-      --hero-glow: rgba(37, 99, 235, 0.1);
-      --pill-bg: #eff6ff;
-      --pill-text: #1d4ed8;
-      --kicker-text: #2563eb;
-      --tag-text: #334155;
-      --step-active-bg: #eff6ff;
-      --step-active-text: #1e3a8a;
-      --explain-bg: #f1f5f9;
-      --explain-text: #1e293b;
-      --svg-box-bg: #f1f5f9;
-      --shell-shadow: 0 20px 52px rgba(15, 23, 42, 0.08);
-      --blue-soft: #dbeafe;
-      --blue-chip-text: #1d4ed8;
-      --emerald-soft: #d1fae5;
-      --emerald-chip-text: #047857;
-      --violet-soft: #ede9fe;
-      --violet-chip-text: #6d28d9;
-      --amber-chip-bg: #fef3c7;
-      --amber-chip-text: #b45309;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-text: #93c5fd;
+      --ok: #34d399;
+      --ok-soft: rgba(16, 185, 129, 0.12);
+      --nav-bg: rgba(11, 14, 20, 0.9);
+      --svg-canvas: #0f131c;
+      --svg-card: #151b28;
+      --svg-muted-box: #1c2435;
+      --svg-stroke: #2b364f;
+      --svg-text: #f1f5f9;
+      --svg-sub: #94a3b8;
     }
 
     * { box-sizing: border-box; }
@@ -92,364 +68,285 @@
     body {
       margin: 0;
       font-family: var(--sans);
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -10%, var(--hero-glow), transparent),
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 100% 100%, 48px 48px, 48px 48px;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      transition: background-color 0.2s ease, color 0.2s ease;
       -webkit-font-smoothing: antialiased;
     }
 
     a { color: inherit; text-decoration: none; }
-    .container { max-width: min(1560px, 95vw); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48px); }
+    .container {
+      max-width: min(1440px, 94vw);
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3vw, 44px);
+    }
 
-    /* Top Nav */
+    /* Navigation */
     nav {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 40;
       background: var(--nav-bg);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 66px;
+      height: 62px;
       gap: 16px;
     }
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .theme-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border-bright);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .theme-btn:hover { background: var(--card-hover); }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 19px;
+      font-weight: 700;
+      font-size: 17px;
       letter-spacing: -0.02em;
     }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--accent);
       display: grid;
       place-items: center;
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
-      color: var(--muted);
+      gap: 26px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
+      color: var(--muted);
     }
     .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      display: inline-flex;
+    .nav-actions {
+      display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--blue);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      transition: transform 0.15s, background 0.15s;
     }
-    .nav-cta:hover { background: #2563eb; transform: translateY(-1px); }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .nav-dl {
+      background: var(--text);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-dl:hover { opacity: 0.9; }
 
     /* Hero */
-    .hero { padding: 64px 0 40px; text-align: center; }
-    .pill {
+    .hero { padding: 56px 0 32px; }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .hero-copy { max-width: 780px; }
+    .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-bright);
-      background: var(--pill-bg);
-      color: var(--pill-text);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      margin-bottom: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
-    .pill-dot {
-      width: 8px;
-      height: 8px;
+    .status-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
+      background: var(--ok);
     }
     h1 {
-      margin: 0 auto 18px;
-      max-width: 1040px;
-      font-size: clamp(34px, 5vw, 58px);
-      font-weight: 850;
-      line-height: 1.1;
+      margin: 0 0 12px;
+      font-size: clamp(32px, 4.2vw, 50px);
+      font-weight: 750;
+      line-height: 1.12;
       letter-spacing: -0.03em;
     }
-    .gradient-text {
-      background: linear-gradient(90deg, #3b82f6, #10b981 55%, #8b5cf6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
     .hero-sub {
-      max-width: 880px;
-      margin: 0 auto 28px;
+      margin: 0;
+      font-size: clamp(16px, 1.5vw, 18px);
       color: var(--muted);
-      font-size: clamp(16px, 2vw, 19px);
+      max-width: 680px;
     }
-    .hero-actions {
+    .hero-cta {
       display: flex;
-      justify-content: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 44px;
+      gap: 10px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      padding: 13px 22px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 15px;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
     }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.32);
-    }
-    .btn-teal {
-      background: linear-gradient(135deg, #0d9488, #0f766e);
-      color: #fff;
-      box-shadow: 0 10px 28px rgba(13, 148, 136, 0.28);
-    }
-    .btn-ghost {
-      background: var(--card);
-      border-color: var(--border-bright);
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
       color: var(--text);
+      border-color: var(--border-strong);
     }
+    .btn-secondary:hover { background: var(--surface-2); }
 
-    /* Explainable Hero SVG Frame */
-    .diagram-shell {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-bright);
-      border-radius: 22px;
+    /* Hero Schematic Box */
+    .schematic {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 18px;
-      box-shadow: var(--shell-shadow);
-      overflow: hidden;
     }
-    .diagram-shell svg { width: 100%; height: auto; display: block; }
+    .schematic svg { width: 100%; height: auto; display: block; }
 
-    /* Interactive Step Bar */
-    .step-bar {
+    /* SVG Themeable Classes */
+    .s-canvas { fill: var(--svg-canvas); stroke: var(--border); }
+    .s-card { fill: var(--svg-card); stroke: var(--svg-stroke); }
+    .s-box { fill: var(--svg-muted-box); stroke: var(--svg-stroke); }
+    .s-title { fill: var(--svg-text); }
+    .s-sub { fill: var(--svg-sub); }
+    .s-accent { fill: var(--accent-text); }
+    .s-ok { fill: var(--ok); }
+    .s-line { stroke: var(--border-strong); }
+
+    /* Step Switcher */
+    .steps {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
     .step-btn {
       text-align: left;
-      background: var(--card);
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--muted);
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      border-radius: 10px;
+      padding: 11px 13px;
       font-family: inherit;
+      cursor: pointer;
+      color: var(--muted);
     }
-    .step-btn strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 3px; }
-    .step-btn span { font-size: 12px; line-height: 1.35; display: block; }
+    .step-btn strong { display: block; font-size: 13px; color: var(--text); margin-bottom: 2px; }
+    .step-btn span { font-size: 12px; display: block; }
     .step-btn.active {
-      background: var(--step-active-bg);
-      border-color: var(--blue);
-      color: var(--step-active-text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
-    .step-explain {
-      margin-top: 12px;
-      background: var(--explain-bg);
+    .step-btn.active strong { color: var(--accent-text); }
+    .step-note {
+      margin-top: 10px;
+      padding: 11px 14px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-      text-align: left;
-      font-size: 14px;
-      color: var(--explain-text);
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
-    .step-tag {
+    .step-badge {
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
-      background: var(--blue-soft);
-      color: var(--blue-chip-text);
+      background: var(--surface-2);
+      color: var(--text);
       white-space: nowrap;
     }
 
     /* Sections */
-    section { padding: 68px 0; }
-    .section-head { text-align: center; max-width: 880px; margin: 0 auto 42px; }
-    .section-kicker {
-      color: var(--kicker-text);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
+    section { padding: 52px 0; border-top: 1px solid var(--border); }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
     }
     .section-head h2 {
-      margin: 0 0 10px;
-      font-size: clamp(26px, 3.5vw, 38px);
-      letter-spacing: -0.025em;
+      margin: 0;
+      font-size: clamp(22px, 2.5vw, 28px);
+      letter-spacing: -0.02em;
     }
-    .section-head p { margin: 0; color: var(--muted); font-size: 16px; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 15px; }
 
-    /* Feature Visual Grid */
-    .visual-grid {
+    /* Feature Diagram Grid */
+    .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
+      gap: 18px;
     }
-    .visual-card {
-      background: var(--bg-elevated);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
+      border-radius: 14px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      transition: border-color 0.2s;
+      gap: 12px;
     }
-    .visual-card:hover { border-color: var(--border-bright); }
-    .visual-card-head {
+    .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .visual-card h3 { margin: 0; font-size: 19px; letter-spacing: -0.01em; }
-    .chip {
+    .card h3 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+    .meta-tag {
       font-family: var(--mono);
       font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
-    .chip-blue { background: var(--blue-soft); color: var(--blue-chip-text); }
-    .chip-emerald { background: var(--emerald-soft); color: var(--emerald-chip-text); }
-    .chip-violet { background: var(--violet-soft); color: var(--violet-chip-text); }
-    .chip-amber { background: var(--amber-chip-bg); color: var(--amber-chip-text); }
-    .visual-card p { margin: 0; color: var(--muted); font-size: 14px; }
-    .svg-box {
-      background: var(--svg-box-bg);
+      color: var(--subtle);
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      overflow: hidden;
+      padding: 3px 8px;
+      border-radius: 6px;
     }
-    .svg-box svg { width: 100%; height: auto; display: block; }
-
-    /* Light-mode SVG adaptation (keeps device screen mockups authentic dark) */
-    [data-theme="light"] .diagram-shell svg rect[fill="#0b1220"] { fill: #f1f5f9; stroke: #cbd5e1; }
-    [data-theme="light"] .diagram-shell svg rect[fill="#131e36"] { fill: #ffffff; stroke: #cbd5e1; }
-    [data-theme="light"] .diagram-shell svg .svg-light-card { fill: #ffffff; stroke: #cbd5e1; }
-    [data-theme="light"] .diagram-shell svg .svg-light-title { fill: #0f172a; }
-    [data-theme="light"] .diagram-shell svg .svg-light-sub { fill: #475569; }
-    [data-theme="light"] .diagram-shell svg .svg-zone-blue { fill: #1d4ed8; }
-    [data-theme="light"] .diagram-shell svg .svg-zone-emerald { fill: #047857; }
-    [data-theme="light"] .diagram-shell svg .svg-zone-violet { fill: #6d28d9; }
-
-    [data-theme="light"] .svg-box svg rect[fill="#111a2e"],
-    [data-theme="light"] .svg-box svg rect[fill="#0d1526"] { fill: #ffffff; stroke: #cbd5e1; }
-    [data-theme="light"] .svg-box svg rect[fill="#1e293b"] { fill: #f1f5f9; }
-    [data-theme="light"] .svg-box svg rect[fill="rgba(16,185,129,0.08)"] { fill: #ecfdf5; }
-    [data-theme="light"] .svg-box svg rect[fill="rgba(13,148,136,0.12)"] { fill: #f0fdfa; }
-    [data-theme="light"] .svg-box svg rect[fill="rgba(245,158,11,0.12)"] { fill: #fffbeb; }
-    [data-theme="light"] .svg-box svg text[fill="#f8fafc"],
-    [data-theme="light"] .svg-box svg text[fill="#e2e8f0"],
-    [data-theme="light"] .svg-box svg text[fill="#cbd5e1"] { fill: #0f172a; }
-    [data-theme="light"] .svg-box svg text[fill="#94a3b8"],
-    [data-theme="light"] .svg-box svg text[fill="#64748b"] { fill: #475569; }
-    [data-theme="light"] .svg-box svg text[fill="#93c5fd"] { fill: #1d4ed8; }
-    [data-theme="light"] .svg-box svg text[fill="#6ee7b7"],
-    [data-theme="light"] .svg-box svg text[fill="#34d399"] { fill: #047857; }
-    [data-theme="light"] .svg-box svg text[fill="#c4b5fd"] { fill: #6d28d9; }
-    [data-theme="light"] .svg-box svg text[fill="#2dd4bf"] { fill: #0f766e; }
-    [data-theme="light"] .svg-box svg text[fill="#fcd34d"] { fill: #b45309; }
-
-    /* Capabilities Row */
-    .mini-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-top: 22px;
-    }
-    .mini-card {
-      background: var(--card);
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .svg-frame {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
+      border-radius: 10px;
+      padding: 10px;
     }
-    .mini-card h4 { margin: 8px 0 6px; font-size: 16px; }
-    .mini-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .svg-frame svg { width: 100%; height: auto; display: block; }
 
-    /* Download Section */
-    .download-grid {
+    /* Specs / Stack */
+    .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 18px;
     }
-    .dl-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-bright);
-      border-radius: 20px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .dl-card h3 { margin: 6px 0; font-size: 20px; }
-    .dl-card ul {
+    .spec-list {
       margin: 0;
       padding-left: 18px;
       color: var(--muted);
@@ -458,47 +355,27 @@
       flex-direction: column;
       gap: 6px;
     }
-    .file-pill {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 8px;
-      color: var(--tag-text);
-    }
+    .spec-list strong { color: var(--text); font-weight: 600; }
 
-    /* Tech Stack */
-    .stack-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    /* Download Cards */
+    .dl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       gap: 16px;
     }
-    .stack-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .stack-card h4 { margin: 0 0 12px; font-size: 16px; }
-    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
-    .tag {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--tag-text);
-    }
+    .dl-card h3 { margin: 4px 0 6px; font-size: 19px; }
+    .dl-card .btn { width: 100%; }
 
-    /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 28px 0 42px;
-      color: var(--subtle);
+      padding: 24px 0 36px;
       font-size: 13px;
+      color: var(--subtle);
     }
     .footer-inner {
       display: flex;
@@ -510,37 +387,13 @@
     .footer-links { display: flex; gap: 18px; }
     .footer-links a:hover { color: var(--text); }
 
-    /* SVG Packet Animation */
-    @keyframes flowRight {
-      0% { transform: translateX(0); opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { transform: translateX(170px); opacity: 0; }
-    }
-    @keyframes flowLeft {
-      0% { transform: translateX(0); opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { transform: translateX(-170px); opacity: 0; }
-    }
-    @keyframes pulseRing {
-      0%, 100% { opacity: 0.35; transform: scale(1); }
-      50% { opacity: 0.85; transform: scale(1.06); }
-    }
-    .pkt-r { animation: flowRight 2.6s linear infinite; }
-    .pkt-l { animation: flowLeft 2.6s linear infinite 1.3s; }
-    .pulse-ring { transform-box: fill-box; transform-origin: center; animation: pulseRing 2.4s ease-in-out infinite; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .pkt-r, .pkt-l, .pulse-ring { animation: none; }
-    }
-    @media (max-width: 920px) {
-      .visual-grid, .download-grid, .stack-grid, .mini-grid { grid-template-columns: 1fr; }
-      .step-bar { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
       .nav-links { display: none; }
     }
     @media (max-width: 540px) {
-      .step-bar { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -548,8 +401,8 @@
   <nav>
     <div class="container nav-inner">
       <a href="#" class="brand">
-        <span class="brand-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="6" y="5" width="12" height="16" rx="2"></rect>
             <path d="M9 5V3h6v2"></path>
             <path d="M9 12h6"></path>
@@ -559,537 +412,417 @@
         <span>ClipSync</span>
       </a>
       <div class="nav-links">
-        <a href="#architecture">How It Works</a>
-        <a href="#diagrams">Deep Dive</a>
-        <a href="#stack">Tech Stack</a>
+        <a href="#overview">Overview</a>
+        <a href="#internals">How It Works</a>
+        <a href="#tech">Tech Stack</a>
         <a href="#download">Download</a>
       </div>
-      <div class="nav-right">
-        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle Day and Dark mode">
-          <span id="themeIcon">☀️</span>
-          <span id="themeLabel">Day</span>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle Day and Dark theme">
+          <svg id="themeSvg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeLabel">Dark</span>
         </button>
-        <a href="#download" class="nav-cta">Get .exe &amp; .apk</a>
+        <a href="https://github.com/KeshavAbhishek/clipSync" target="_blank" rel="noopener noreferrer" class="icon-btn">GitHub</a>
+        <a href="#download" class="nav-dl">Download</a>
       </div>
     </div>
   </nav>
 
-  <header class="hero">
+  <header class="hero" id="overview">
     <div class="container">
-      <div class="pill">
-        <span class="pill-dot"></span>
-        <span>Local Wi-Fi • Zero Cloud • Open Source</span>
-      </div>
-      <h1>Copy on your Laptop. <span class="gradient-text">Paste on your Phone.</span> Instantly.</h1>
-      <p class="hero-sub">
-        ClipSync keeps your Windows PC and Android/iOS phone clipboards synchronized in real time over local Wi-Fi—supporting plain text, URLs, screenshots, and files with zero cloud accounts.
-      </p>
-      <div class="hero-actions">
-        <a href="#download" class="btn btn-primary">Download ClipSync.exe &amp; ClipSync.apk</a>
-        <a href="#diagrams" class="btn btn-ghost">Explore Architecture Diagrams</a>
+      <div class="hero-top">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="status-dot"></span>
+            <span>Local Wi-Fi Sync • Windows .exe + Android .apk + Web PWA</span>
+          </div>
+          <h1>Shared clipboard between your Windows laptop and phone.</h1>
+          <p class="hero-sub">
+            Copy text, links, screenshots, or files on one device and access them immediately on the other over local Wi-Fi—with no cloud servers or accounts.
+          </p>
+        </div>
+        <div class="hero-cta">
+          <a href="#download" class="btn btn-primary">Download .exe &amp; .apk</a>
+          <a href="https://github.com/KeshavAbhishek/clipSync" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Read Setup Guide</a>
+        </div>
       </div>
 
-      <!-- HERO EXPLAINABLE SVG ARCHITECTURE DIAGRAM -->
-      <div id="architecture" class="diagram-shell">
-        <svg viewBox="0 0 1060 410" role="img" aria-label="ClipSync bidirectional Wi-Fi sync architecture between Windows PC and Android Phone">
+      <!-- Clean Architectural Schematic SVG -->
+      <div class="schematic">
+        <svg viewBox="0 0 1080 370" role="img" aria-label="ClipSync LAN sync diagram between Windows PC and Phone">
           <defs>
-            <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0f172a" />
-              <stop offset="100%" stop-color="#090e1a" />
-            </linearGradient>
-            <linearGradient id="tunnelGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25" />
-              <stop offset="50%" stop-color="#10b981" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.25" />
-            </linearGradient>
-            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0,1 L10,5 L0,9 z" fill="#60a5fa" />
+            <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L10,5 L0,9 z" fill="#2563eb" />
             </marker>
-            <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0,1 L10,5 L0,9 z" fill="#34d399" />
+            <marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L10,5 L0,9 z" fill="#059669" />
             </marker>
           </defs>
 
-          <!-- Background Zone Labels -->
-          <rect x="16" y="16" width="335" height="378" rx="18" fill="#0b1220" stroke="#1e2d4a" />
-          <text x="34" y="42" class="svg-zone-blue" fill="#93c5fd" font-size="12" font-weight="700" font-family="ui-monospace, monospace">WINDOWS PC • ClipSync.exe</text>
+          <!-- Zone 1: Windows PC -->
+          <rect x="12" y="12" width="340" height="346" rx="12" class="s-canvas" />
+          <text x="28" y="36" class="s-accent" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">WINDOWS PC • ClipSync.exe</text>
 
-          <rect x="374" y="54" width="312" height="302" rx="18" fill="#0b1220" stroke="#1e2d4a" stroke-dasharray="5 5" />
-          <text x="530" y="80" text-anchor="middle" class="svg-zone-emerald" fill="#6ee7b7" font-size="12" font-weight="700" font-family="ui-monospace, monospace">LOCAL WI-FI LAN • NO CLOUD</text>
-
-          <rect x="709" y="16" width="335" height="378" rx="18" fill="#0b1220" stroke="#1e2d4a" />
-          <text x="727" y="42" class="svg-zone-violet" fill="#c4b5fd" font-size="12" font-weight="700" font-family="ui-monospace, monospace">MOBILE • ClipSync.apk / PWA</text>
-
-          <!-- LAPTOP WINDOW MOCKUP -->
-          <rect x="34" y="58" width="299" height="232" rx="12" fill="url(#screenGrad)" stroke="#334155" stroke-width="1.5" />
-          <!-- Left Sidebar (QR + PIN) -->
-          <rect x="44" y="70" width="102" height="208" rx="8" fill="#111827" stroke="#1f2937" />
-          <text x="55" y="88" fill="#f8fafc" font-size="11" font-weight="700">ClipSync</text>
-          <circle cx="58" cy="100" r="3" fill="#34d399" />
-          <text x="65" y="103" fill="#34d399" font-size="8.5" font-weight="600">Live • 1 device</text>
-          <!-- Mini QR Matrix -->
-          <rect x="57" y="114" width="76" height="76" rx="7" fill="#ffffff" />
+          <!-- Laptop App Frame (dark app preview) -->
+          <rect x="28" y="50" width="308" height="218" rx="9" fill="#0f172a" stroke="#334155" />
+          <rect x="36" y="58" width="102" height="202" rx="6" fill="#111827" />
+          <text x="46" y="75" fill="#f8fafc" font-size="10.5" font-weight="700">ClipSync</text>
+          <circle cx="49" cy="87" r="2.8" fill="#34d399" />
+          <text x="56" y="90" fill="#34d399" font-size="8" font-weight="600">Live • 1 device</text>
+          <rect x="49" y="100" width="76" height="76" rx="6" fill="#ffffff" />
           <g fill="#0f172a">
-            <rect x="64" y="121" width="16" height="16" rx="2" />
-            <rect x="68" y="125" width="8" height="8" fill="#ffffff" />
-            <rect x="70" y="127" width="4" height="4" />
-            <rect x="110" y="121" width="16" height="16" rx="2" />
-            <rect x="114" y="125" width="8" height="8" fill="#ffffff" />
-            <rect x="116" y="127" width="4" height="4" />
-            <rect x="64" y="167" width="16" height="16" rx="2" />
-            <rect x="68" y="171" width="8" height="8" fill="#ffffff" />
-            <rect x="70" y="173" width="4" height="4" />
-            <rect x="86" y="124" width="6" height="6" />
-            <rect x="96" y="128" width="8" height="6" />
-            <rect x="86" y="142" width="14" height="6" />
-            <rect x="106" y="144" width="8" height="10" />
-            <rect x="72" y="146" width="8" height="12" />
-            <rect x="88" y="156" width="10" height="8" />
-            <rect x="90" y="170" width="12" height="10" />
-            <rect x="110" y="166" width="14" height="14" />
+            <rect x="56" y="107" width="14" height="14" rx="2" />
+            <rect x="60" y="111" width="6" height="6" fill="#ffffff" />
+            <rect x="104" y="107" width="14" height="14" rx="2" />
+            <rect x="108" y="111" width="6" height="6" fill="#ffffff" />
+            <rect x="56" y="155" width="14" height="14" rx="2" />
+            <rect x="60" y="159" width="6" height="6" fill="#ffffff" />
+            <rect x="78" y="112" width="18" height="7" />
+            <rect x="76" y="128" width="10" height="14" />
+            <rect x="92" y="132" width="14" height="10" />
+            <rect x="78" y="150" width="16" height="12" />
+            <rect x="102" y="154" width="12" height="12" />
           </g>
-          <text x="95" y="206" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="ui-monospace, monospace">192.168.1.42:8765</text>
-          <rect x="62" y="214" width="66" height="18" rx="5" fill="rgba(16,185,129,0.16)" />
-          <text x="95" y="226" text-anchor="middle" fill="#34d399" font-size="9" font-weight="700" font-family="ui-monospace, monospace">PIN: 482910</text>
-          <rect x="55" y="242" width="80" height="24" rx="6" fill="#1e293b" />
-          <text x="95" y="257" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="600">System Tray Ready</text>
+          <text x="87" y="191" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="ui-monospace, monospace">192.168.1.42:8765</text>
+          <text x="87" y="206" text-anchor="middle" fill="#34d399" font-size="8.5" font-weight="700" font-family="ui-monospace, monospace">PIN: 482910</text>
+          <rect x="47" y="220" width="80" height="22" rx="5" fill="#1e293b" />
+          <text x="87" y="234" text-anchor="middle" fill="#cbd5e1" font-size="8">Minimizes to Tray</text>
 
-          <!-- Right Feed (PC) -->
-          <rect x="154" y="70" width="169" height="208" rx="8" fill="#111827" stroke="#1f2937" />
-          <text x="164" y="88" fill="#e2e8f0" font-size="10" font-weight="700">Shared Clipboard Feed</text>
-          <!-- Card 1 -->
-          <rect x="162" y="98" width="153" height="52" rx="7" fill="#1e293b" />
-          <rect x="169" y="105" width="32" height="13" rx="4" fill="#2563eb" />
-          <text x="185" y="114.5" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">TEXT</text>
-          <text x="275" y="114" text-anchor="middle" fill="#34d399" font-size="8" font-weight="700">✓ Synced</text>
-          <text x="169" y="135" fill="#e2e8f0" font-size="9" font-family="ui-monospace, monospace">https://github.com/...</text>
-          <!-- Card 2 -->
-          <rect x="162" y="158" width="153" height="54" rx="7" fill="#1e293b" />
-          <rect x="169" y="165" width="38" height="13" rx="4" fill="#7c3aed" />
-          <text x="188" y="174.5" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">IMAGE</text>
-          <text x="213" y="174" fill="#94a3b8" font-size="8">screenshot.png</text>
-          <rect x="169" y="185" width="138" height="18" rx="4" fill="#0f172a" />
-          <text x="238" y="197" text-anchor="middle" fill="#93c5fd" font-size="8">RGBA Hash Deduped (1x)</text>
-          <!-- Card 3 -->
-          <rect x="162" y="219" width="153" height="50" rx="7" fill="#1e293b" />
-          <rect x="169" y="226" width="28" height="13" rx="4" fill="#0d9488" />
-          <text x="183" y="235.5" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">FILE</text>
-          <text x="277" y="235.5" text-anchor="middle" fill="#2dd4bf" font-size="8" font-weight="700">Download 100%</text>
-          <rect x="169" y="248" width="138" height="6" rx="3" fill="#0f172a" />
-          <rect x="169" y="248" width="138" height="6" rx="3" fill="#14b8a6" />
+          <rect x="146" y="58" width="182" height="202" rx="6" fill="#111827" />
+          <text x="155" y="75" fill="#e2e8f0" font-size="9.5" font-weight="700">Shared Clipboard Feed</text>
+          <rect x="154" y="85" width="166" height="48" rx="6" fill="#1e293b" />
+          <text x="162" y="102" fill="#93c5fd" font-size="7.5" font-weight="700">TEXT</text>
+          <text x="275" y="102" fill="#34d399" font-size="7.5" font-weight="700">✓ Synced</text>
+          <text x="162" y="120" fill="#e2e8f0" font-size="8.5" font-family="ui-monospace, monospace">https://github.com/...</text>
 
-          <!-- PC Engine Pills -->
-          <rect x="34" y="302" width="144" height="36" rx="8" fill="#131e36" stroke="#26395e" />
-          <text x="106" y="318" text-anchor="middle" class="svg-zone-blue" fill="#93c5fd" font-size="9.5" font-weight="700">Win32 ctypes Engine</text>
-          <text x="106" y="331" text-anchor="middle" class="svg-light-sub" fill="#94a3b8" font-size="8">CF_UNICODETEXT • CF_DIB • CF_HDROP</text>
+          <rect x="154" y="140" width="166" height="52" rx="6" fill="#1e293b" />
+          <text x="162" y="156" fill="#c4b5fd" font-size="7.5" font-weight="700">SCREENSHOT</text>
+          <text x="162" y="175" fill="#94a3b8" font-size="8">RGBA pixel hash (deduped 1x)</text>
 
-          <rect x="189" y="302" width="144" height="36" rx="8" fill="#131e36" stroke="#26395e" />
-          <text x="261" y="318" text-anchor="middle" class="svg-zone-emerald" fill="#6ee7b7" font-size="9.5" font-weight="700">FastAPI + WebSocket</text>
-          <text x="261" y="331" text-anchor="middle" class="svg-light-sub" fill="#94a3b8" font-size="8">Port 8765 • Token Auth</text>
+          <rect x="154" y="199" width="166" height="52" rx="6" fill="#1e293b" />
+          <text x="162" y="215" fill="#2dd4bf" font-size="7.5" font-weight="700">FILE • specs.pdf</text>
+          <rect x="162" y="226" width="150" height="5" rx="2.5" fill="#0f172a" />
+          <rect x="162" y="226" width="150" height="5" rx="2.5" fill="#14b8a6" />
+          <text x="162" y="243" fill="#94a3b8" font-size="7.5">100% • Saved to Downloads\ClipSync</text>
 
-          <text x="183" y="366" text-anchor="middle" class="svg-light-sub" fill="#64748b" font-size="10">Saves explicit downloads to Downloads\ClipSync</text>
+          <!-- Win32 Boxes -->
+          <rect x="28" y="280" width="148" height="56" rx="8" class="s-card" />
+          <text x="102" y="302" text-anchor="middle" class="s-title" font-size="10" font-weight="700">Win32 Clipboard</text>
+          <text x="102" y="318" text-anchor="middle" class="s-sub" font-size="8.5">CF_UNICODETEXT • CF_DIB</text>
 
-          <!-- CENTER WI-FI LAN TUNNEL -->
-          <circle cx="530" cy="148" r="34" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-opacity="0.4" class="pulse-ring" />
-          <circle cx="530" cy="148" r="22" fill="#0f172a" stroke="#34d399" stroke-width="1.6" />
-          <!-- Wi-Fi Arcs -->
-          <path d="M518 145 a16 16 0 0 1 24 0" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
-          <path d="M522 150 a10 10 0 0 1 16 0" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
-          <circle cx="530" cy="156" r="2.2" fill="#34d399" />
+          <rect x="188" y="280" width="148" height="56" rx="8" class="s-card" />
+          <text x="262" y="302" text-anchor="middle" class="s-title" font-size="10" font-weight="700">FastAPI + WebSocket</text>
+          <text x="262" y="318" text-anchor="middle" class="s-sub" font-size="8.5">Port 8765 • Local LAN</text>
 
-          <!-- Bidirectional Streams -->
-          <rect x="398" y="198" width="264" height="28" rx="8" fill="url(#tunnelGrad)" stroke="#2e4570" />
-          <line x1="412" y1="212" x2="646" y2="212" stroke="#60a5fa" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrowBlue)" />
-          <g class="pkt-r">
-            <rect x="422" y="205" width="46" height="14" rx="4" fill="#2563eb" />
-            <text x="445" y="215" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">PC → App</text>
-          </g>
+          <!-- Zone 2: LAN Channel -->
+          <rect x="378" y="64" width="324" height="242" rx="12" class="s-canvas" stroke-dasharray="4 4" />
+          <text x="540" y="90" text-anchor="middle" class="s-sub" font-size="11" font-weight="700" font-family="ui-monospace, monospace">LOCAL WI-FI NETWORK (NO CLOUD)</text>
 
-          <rect x="398" y="242" width="264" height="28" rx="8" fill="url(#tunnelGrad)" stroke="#2e4570" />
-          <line x1="646" y1="256" x2="412" y2="256" stroke="#34d399" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrowTeal)" />
-          <g class="pkt-l">
-            <rect x="592" y="249" width="46" height="14" rx="4" fill="#0d9488" />
-            <text x="615" y="259" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">App → PC</text>
-          </g>
+          <rect x="404" y="114" width="272" height="44" rx="8" class="s-card" />
+          <line x1="422" y1="136" x2="656" y2="136" stroke="#2563eb" stroke-width="2" marker-end="url(#arrR)" />
+          <rect x="488" y="125" width="104" height="22" rx="5" fill="#2563eb" />
+          <text x="540" y="139" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">PC → Phone (WS)</text>
 
-          <!-- Protocol Tags -->
-          <rect x="404" y="290" width="252" height="46" rx="10" class="svg-light-card" fill="#111a2e" stroke="#1e2d4a" />
-          <text x="530" y="309" text-anchor="middle" class="svg-light-title" fill="#f8fafc" font-size="10" font-weight="700">WS /ws + HTTP /api/upload &amp; /api/files</text>
-          <text x="530" y="325" text-anchor="middle" class="svg-light-sub" fill="#94a3b8" font-size="8.5">SHA-256 Echo Suppression • 6-Digit PIN + Bearer Token</text>
+          <rect x="404" y="172" width="272" height="44" rx="8" class="s-card" />
+          <line x1="656" y1="194" x2="422" y2="194" stroke="#059669" stroke-width="2" marker-end="url(#arrL)" />
+          <rect x="488" y="183" width="104" height="22" rx="5" fill="#059669" />
+          <text x="540" y="197" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Phone → PC (HTTP)</text>
 
-          <!-- PHONE MOCKUP -->
-          <rect x="772" y="54" width="208" height="324" rx="26" fill="#090e1a" stroke="#475569" stroke-width="2" />
-          <!-- Phone Notch / Camera -->
-          <circle cx="876" cy="67" r="4" fill="#1e293b" />
-          <!-- Safe-area Top Navbar -->
-          <rect x="782" y="78" width="188" height="38" rx="8" fill="#0f172a" />
-          <text x="792" y="95" fill="#f8fafc" font-size="11" font-weight="800">ClipSync</text>
-          <circle cx="795" cy="106" r="2.8" fill="#34d399" />
-          <text x="802" y="109" fill="#34d399" font-size="8" font-weight="600">Live • Laptop</text>
-          <rect x="890" y="86" width="34" height="16" rx="4" fill="#1e293b" stroke="#334155" />
-          <text x="907" y="97" text-anchor="middle" fill="#cbd5e1" font-size="7.5">Options</text>
-          <rect x="928" y="86" width="34" height="16" rx="4" fill="rgba(239,68,68,0.16)" />
-          <text x="945" y="97" text-anchor="middle" fill="#fca5a5" font-size="7.5">Unpair</text>
+          <rect x="404" y="234" width="272" height="52" rx="8" class="s-box" />
+          <text x="540" y="255" text-anchor="middle" class="s-title" font-size="9.5" font-weight="700">Token Auth + Echo Suppression</text>
+          <text x="540" y="271" text-anchor="middle" class="s-sub" font-size="8.5">6-digit PIN pairing • SHA-256 deduplication</text>
 
-          <!-- Foreground Service Pill -->
-          <rect x="786" y="122" width="180" height="24" rx="7" fill="rgba(16,185,129,0.12)" stroke="#065f46" />
-          <text x="876" y="137" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-weight="700">Background Service: Active</text>
+          <!-- Zone 3: Mobile -->
+          <rect x="728" y="12" width="340" height="346" rx="12" class="s-canvas" />
+          <text x="744" y="36" class="s-accent" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">MOBILE • ClipSync.apk / Web PWA</text>
 
-          <!-- Compose Box -->
-          <rect x="786" y="152" width="180" height="62" rx="10" fill="#111827" stroke="#1f2937" />
-          <rect x="793" y="159" width="166" height="22" rx="6" fill="#1e293b" />
-          <text x="800" y="173" fill="#64748b" font-size="8">Type or paste to PC...</text>
-          <rect x="793" y="186" width="79" height="20" rx="5" fill="#2563eb" />
-          <text x="832" y="199" text-anchor="middle" fill="#fff" font-size="8" font-weight="700">Send</text>
-          <rect x="878" y="186" width="81" height="20" rx="5" fill="#0d9488" />
-          <text x="918" y="199" text-anchor="middle" fill="#fff" font-size="8" font-weight="700">Photo / File</text>
+          <rect x="794" y="48" width="208" height="292" rx="22" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+          <rect x="803" y="62" width="190" height="36" rx="6" fill="#111827" />
+          <text x="812" y="78" fill="#f8fafc" font-size="10.5" font-weight="700">ClipSync</text>
+          <text x="812" y="90" fill="#34d399" font-size="8">Live • Laptop</text>
+          <rect x="912" y="70" width="34" height="15" rx="4" fill="#1e293b" />
+          <text x="929" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7">Options</text>
+          <rect x="950" y="70" width="34" height="15" rx="4" fill="rgba(239,68,68,0.18)" />
+          <text x="967" y="80" text-anchor="middle" fill="#fca5a5" font-size="7">Unpair</text>
 
-          <!-- Auto-synced Card (No redundant Copy button) -->
-          <rect x="786" y="222" width="180" height="62" rx="10" fill="#111827" stroke="#1f2937" />
-          <rect x="794" y="230" width="30" height="12" rx="3" fill="#2563eb" />
-          <text x="809" y="238.5" text-anchor="middle" fill="#fff" font-size="7" font-weight="700">TEXT</text>
-          <text x="830" y="238.5" fill="#94a3b8" font-size="7.5">From Laptop</text>
-          <text x="794" y="255" fill="#e2e8f0" font-size="8.5">Meeting notes &amp; link...</text>
-          <text x="794" y="273" fill="#34d399" font-size="8.5" font-weight="700">✓ Copied to phone clipboard</text>
+          <rect x="807" y="104" width="182" height="22" rx="6" fill="rgba(16,185,129,0.14)" />
+          <text x="898" y="118" text-anchor="middle" fill="#6ee7b7" font-size="8" font-weight="700">Foreground Service Active</text>
 
-          <!-- File Card with Download Progress -->
-          <rect x="786" y="292" width="180" height="72" rx="10" fill="#111827" stroke="#1f2937" />
-          <rect x="794" y="299" width="28" height="12" rx="3" fill="#0d9488" />
-          <text x="808" y="307.5" text-anchor="middle" fill="#fff" font-size="7" font-weight="700">FILE</text>
-          <text x="828" y="307.5" fill="#e2e8f0" font-size="8" font-weight="600">specs.pdf (4.2 MB)</text>
-          <rect x="794" y="318" width="164" height="6" rx="3" fill="#0f172a" />
-          <rect x="794" y="318" width="121" height="6" rx="3" fill="#14b8a6" />
-          <text x="794" y="335" fill="#94a3b8" font-size="7.5">74% • 3.1 / 4.2 MB</text>
-          <rect x="794" y="341" width="164" height="16" rx="5" fill="rgba(13,148,136,0.2)" stroke="#0d9488" />
-          <text x="876" y="352" text-anchor="middle" fill="#2dd4bf" font-size="8" font-weight="700">Downloading 74%</text>
+          <rect x="807" y="134" width="182" height="58" rx="8" fill="#111827" />
+          <rect x="814" y="141" width="168" height="20" rx="5" fill="#1e293b" />
+          <text x="821" y="154" fill="#64748b" font-size="7.5">Type or paste to PC...</text>
+          <rect x="814" y="166" width="80" height="18" rx="4" fill="#2563eb" />
+          <text x="854" y="178" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">Send</text>
+          <rect x="900" y="166" width="82" height="18" rx="4" fill="#0d9488" />
+          <text x="941" y="178" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">Photo / File</text>
+
+          <rect x="807" y="200" width="182" height="58" rx="8" fill="#111827" />
+          <text x="815" y="216" fill="#93c5fd" font-size="7.5" font-weight="700">TEXT • From Laptop</text>
+          <text x="815" y="232" fill="#e2e8f0" font-size="8">Meeting notes &amp; link...</text>
+          <text x="815" y="248" fill="#34d399" font-size="8" font-weight="700">✓ Copied to phone clipboard</text>
+
+          <rect x="807" y="266" width="182" height="62" rx="8" fill="#111827" />
+          <text x="815" y="282" fill="#2dd4bf" font-size="7.5" font-weight="700">FILE • specs.pdf (4.2 MB)</text>
+          <rect x="815" y="292" width="166" height="5" rx="2.5" fill="#1e293b" />
+          <rect x="815" y="292" width="122" height="5" rx="2.5" fill="#14b8a6" />
+          <text x="815" y="308" fill="#94a3b8" font-size="7.5">74% • 3.1 / 4.2 MB</text>
+          <text x="815" y="321" fill="#2dd4bf" font-size="7.5" font-weight="700">Downloading...</text>
         </svg>
 
-        <!-- Interactive Step Walkthrough -->
-        <div class="step-bar" role="tablist">
+        <div class="steps" role="tablist">
           <button class="step-btn active" data-step="pair">
-            <strong>1. Instant QR Pairing</strong>
-            <span>Scan once on same Wi-Fi</span>
+            <strong>1. Pair via QR or PIN</strong>
+            <span>FastAPI LAN discovery</span>
           </button>
           <button class="step-btn" data-step="pc2phone">
-            <strong>2. Laptop → Phone</strong>
-            <span>Background &amp; real-time push</span>
+            <strong>2. Laptop to Phone</strong>
+            <span>Real-time &amp; Android background</span>
           </button>
           <button class="step-btn" data-step="phone2pc">
-            <strong>3. Phone → Laptop</strong>
+            <strong>3. Phone to Laptop</strong>
             <span>Writes straight to Win32 clipboard</span>
           </button>
           <button class="step-btn" data-step="files">
-            <strong>4. Explicit File Download</strong>
-            <span>Staged transfer with live progress</span>
+            <strong>4. File Downloads</strong>
+            <span>Explicit save with live progress</span>
           </button>
         </div>
-        <div class="step-explain" id="stepExplain">
-          <span class="step-tag" id="stepTag">PAIRING</span>
-          <span id="stepText">ClipSync.exe discovers your active LAN IPv4 address, starts FastAPI on port 8765, and renders a QR code containing your local URL + 24-byte token (or enter the 6-digit PIN manually).</span>
+        <div class="step-note">
+          <span class="step-badge" id="stepTag">PAIRING</span>
+          <span id="stepText">ClipSync.exe detects your local LAN IPv4 address, binds FastAPI on port 8765, and shows a QR code with your URL and token (or enter the 6-digit PIN manually).</span>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- EXPLAINABLE TECHNICAL DIAGRAMS -->
-  <section id="diagrams">
+  <section id="internals">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Under The Hood</div>
-        <h2>Explainable Engineering Inside Every Feature</h2>
-        <p>Every edge case—multi-stage Windows screenshots, background Android delivery, progress downloads, and echo prevention—is handled cleanly.</p>
+        <h2>How Each Part Works</h2>
+        <p>Four focused mechanisms keep syncing reliable across Windows and Android.</p>
       </div>
 
-      <div class="visual-grid">
-        <!-- SVG 1: Screenshot Debounce & Deduplication -->
-        <article class="visual-card">
-          <div class="visual-card-head">
-            <h3>Zero-Duplicate Screenshot Pipeline</h3>
-            <span class="chip chip-blue">Win32 + Pillow</span>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-top">
+            <h3>Screenshot Debounce &amp; Pixel Hashing</h3>
+            <span class="meta-tag">win_clipboard.py</span>
           </div>
-          <p>Windows Snipping Tool fires multiple clipboard sequence updates in milliseconds and attaches temp files. ClipSync debounces sequence changes and hashes normalized RGBA pixels so each screenshot syncs exactly once.</p>
-          <div class="svg-box">
-            <svg viewBox="0 0 500 185" role="img" aria-label="Windows screenshot debounce and pixel hash deduplication pipeline">
+          <p>Windows Snipping Tool updates the clipboard in multiple stages. ClipSync waits for the sequence number to settle, prioritizes <code>CF_DIB</code>, and hashes normalized RGBA pixels so each screenshot syncs once.</p>
+          <div class="svg-frame">
+            <svg viewBox="0 0 500 165" role="img" aria-label="Windows screenshot debounce and pixel hash diagram">
               <defs>
-                <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                  <path d="M0,1 L10,5 L0,9 z" fill="#60a5fa" />
+                <marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M0,1 L10,5 L0,9 z" fill="#2563eb" />
                 </marker>
               </defs>
-              <!-- Stage 1 -->
-              <rect x="10" y="20" width="112" height="62" rx="10" fill="#111a2e" stroke="#2e4570" />
-              <text x="66" y="42" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700">Win + Shift + S</text>
-              <text x="66" y="58" text-anchor="middle" fill="#94a3b8" font-size="8.5">Seq #101 → #102 → #103</text>
-              <text x="66" y="72" text-anchor="middle" fill="#f59e0b" font-size="8">CF_DIB + temp drop</text>
-              <line x1="124" y1="51" x2="148" y2="51" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr1)" />
+              <rect x="8" y="14" width="114" height="58" rx="8" class="s-card" />
+              <text x="65" y="36" text-anchor="middle" class="s-title" font-size="10" font-weight="700">Win + Shift + S</text>
+              <text x="65" y="52" text-anchor="middle" class="s-sub" font-size="8.5">Seq #101 → #103</text>
+              <line x1="124" y1="43" x2="148" y2="43" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m1)" />
 
-              <!-- Stage 2 -->
-              <rect x="152" y="20" width="118" height="62" rx="10" fill="#111a2e" stroke="#3b82f6" />
-              <text x="211" y="42" text-anchor="middle" fill="#93c5fd" font-size="10.5" font-weight="700">Seq Debouncer</text>
-              <text x="211" y="58" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Waits for seq to settle</text>
-              <text x="211" y="72" text-anchor="middle" fill="#6ee7b7" font-size="8">Prioritizes CF_DIB</text>
-              <line x1="272" y1="51" x2="296" y2="51" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr1)" />
+              <rect x="152" y="14" width="122" height="58" rx="8" class="s-card" />
+              <text x="213" y="36" text-anchor="middle" class="s-accent" font-size="10" font-weight="700">Seq Debouncer</text>
+              <text x="213" y="52" text-anchor="middle" class="s-sub" font-size="8.5">Settles before read</text>
+              <line x1="276" y1="43" x2="300" y2="43" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m1)" />
 
-              <!-- Stage 3 -->
-              <rect x="300" y="20" width="190" height="62" rx="10" fill="#111a2e" stroke="#8b5cf6" />
-              <text x="395" y="42" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-weight="700">RGBA Pixel SHA-256</text>
-              <text x="395" y="58" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Normalizes RGB/RGBA → identical hash</text>
-              <text x="395" y="72" text-anchor="middle" fill="#34d399" font-size="8">1 unique broadcast over /ws</text>
+              <rect x="304" y="14" width="188" height="58" rx="8" class="s-card" />
+              <text x="398" y="36" text-anchor="middle" class="s-title" font-size="10" font-weight="700">RGBA SHA-256</text>
+              <text x="398" y="52" text-anchor="middle" class="s-ok" font-size="8.5">Single broadcast over /ws</text>
 
-              <!-- Anti-Echo Loop Row -->
-              <rect x="10" y="106" width="480" height="64" rx="10" fill="#0d1526" stroke="#1e2d4a" />
-              <text x="24" y="128" fill="#6ee7b7" font-size="10" font-weight="700">Echo-Loop Prevention Across Both Devices</text>
-              <text x="24" y="145" fill="#94a3b8" font-size="8.5">1. PC marks incoming image hashes as suppressed (5s TTL) before writing CF_DIB.</text>
-              <text x="24" y="159" fill="#94a3b8" font-size="8.5">2. Phone records incoming image signature &amp; suppresses listener (3s) on PC arrival.</text>
+              <rect x="8" y="90" width="484" height="62" rx="8" class="s-box" />
+              <text x="22" y="112" class="s-title" font-size="9.5" font-weight="700">Echo Suppression</text>
+              <text x="22" y="128" class="s-sub" font-size="8.5">PC suppresses incoming hashes (5s TTL); Phone suppresses upload listeners (3s) on PC arrival.</text>
             </svg>
           </div>
         </article>
 
-        <!-- SVG 2: Android Foreground Service -->
-        <article class="visual-card">
-          <div class="visual-card-head">
-            <h3>Android Background Sync Service</h3>
-            <span class="chip chip-emerald">Kotlin + OkHttp3</span>
+        <article class="card">
+          <div class="card-top">
+            <h3>Android Background Service</h3>
+            <span class="meta-tag">ClipSyncForegroundService.kt</span>
           </div>
-          <p>Even when you minimize the mobile app, a native Android Foreground Service keeps a live WebSocket open independently of React Native's JS thread and writes PC copies directly to Android's clipboard.</p>
-          <div class="svg-box">
-            <svg viewBox="0 0 500 185" role="img" aria-label="Android Foreground Service keeping WebSocket active while app is minimized">
+          <p>A native Kotlin Foreground Service keeps an OkHttp WebSocket open independently of React Native so PC copies still land on your phone's clipboard while minimized.</p>
+          <div class="svg-frame">
+            <svg viewBox="0 0 500 165" role="img" aria-label="Android Foreground Service background clipboard sync diagram">
               <defs>
-                <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                  <path d="M0,1 L10,5 L0,9 z" fill="#34d399" />
+                <marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M0,1 L10,5 L0,9 z" fill="#059669" />
                 </marker>
               </defs>
-              <!-- JS UI -->
-              <rect x="12" y="18" width="144" height="58" rx="10" fill="#111a2e" stroke="#334155" stroke-dasharray="4 4" />
-              <text x="84" y="39" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">React Native UI</text>
-              <text x="84" y="54" text-anchor="middle" fill="#64748b" font-size="8.5">Minimized / Backgrounded</text>
-              <text x="84" y="67" text-anchor="middle" fill="#f59e0b" font-size="8">Syncs Phone→PC on return</text>
+              <rect x="8" y="14" width="222" height="72" rx="8" class="s-card" />
+              <text x="20" y="34" class="s-ok" font-size="10" font-weight="700">Foreground Service (dataSync)</text>
+              <text x="20" y="51" class="s-sub" font-size="8.5">OkHttp3 WebSocket (25s ping)</text>
+              <text x="20" y="66" class="s-sub" font-size="8.5">Runs while app is minimized</text>
+              <line x1="234" y1="50" x2="268" y2="50" stroke="#059669" stroke-width="1.8" marker-end="url(#m2)" />
 
-              <!-- Native Foreground Service -->
-              <rect x="12" y="92" width="218" height="76" rx="10" fill="rgba(16,185,129,0.08)" stroke="#10b981" />
-              <text x="24" y="113" fill="#6ee7b7" font-size="10.5" font-weight="700">ClipSyncForegroundService.kt</text>
-              <text x="24" y="130" fill="#cbd5e1" font-size="8.5">• foregroundServiceType="dataSync"</text>
-              <text x="24" y="144" fill="#cbd5e1" font-size="8.5">• OkHttp WebSocket (25s ping, auto-retry)</text>
-              <text x="24" y="158" fill="#cbd5e1" font-size="8.5">• Persistent status notification + Stop</text>
+              <rect x="272" y="14" width="220" height="72" rx="8" class="s-card" />
+              <text x="284" y="34" class="s-title" font-size="10" font-weight="700">Android ClipboardManager</text>
+              <text x="284" y="51" class="s-sub" font-size="8.5">Text → ClipData.newPlainText()</text>
+              <text x="284" y="66" class="s-sub" font-size="8.5">Image → FileProvider + newUri()</text>
 
-              <line x1="234" y1="130" x2="276" y2="130" stroke="#34d399" stroke-width="2" marker-end="url(#arr2)" />
-
-              <!-- Android System Targets -->
-              <rect x="280" y="92" width="208" height="76" rx="10" fill="#111a2e" stroke="#2e4570" />
-              <text x="384" y="113" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700">Android ClipboardManager</text>
-              <text x="384" y="131" text-anchor="middle" fill="#93c5fd" font-size="8.5">Text → ClipData.newPlainText()</text>
-              <text x="384" y="147" text-anchor="middle" fill="#c4b5fd" font-size="8.5">Image → FileProvider + newUri()</text>
-              <text x="384" y="161" text-anchor="middle" fill="#34d399" font-size="8">Instant Ctrl+V / Paste anywhere</text>
-
-              <!-- Top Banner -->
-              <rect x="174" y="18" width="314" height="58" rx="10" fill="#0d1526" stroke="#1e2d4a" />
-              <text x="188" y="38" fill="#f8fafc" font-size="9.5" font-weight="700">Android 10+ / iOS Privacy Rule</text>
-              <text x="188" y="53" fill="#94a3b8" font-size="8.3">OS blocks silent background clipboard reads, so</text>
-              <text x="188" y="66" fill="#94a3b8" font-size="8.3">Phone → PC runs while open or on app switch.</text>
+              <rect x="8" y="100" width="484" height="52" rx="8" class="s-box" />
+              <text x="22" y="120" class="s-title" font-size="9.5" font-weight="700">OS Privacy Note (Android 10+ &amp; iOS)</text>
+              <text x="22" y="136" class="s-sub" font-size="8.5">Background clipboard reads are OS-restricted, so Phone → PC syncs while open or on return.</text>
             </svg>
           </div>
         </article>
 
-        <!-- SVG 3: File Sharing & Live Download Progress -->
-        <article class="visual-card">
-          <div class="visual-card-head">
-            <h3>Staged File Transfer &amp; Progress</h3>
-            <span class="chip chip-violet">Chunked Stream</span>
+        <article class="card">
+          <div class="card-top">
+            <h3>Staged Files &amp; Download Progress</h3>
+            <span class="meta-tag">store.py + expo-file-system</span>
           </div>
-          <p>Shared files are staged safely without cluttering folders until you click <strong>Download</strong>—showing real-time percentage and byte counters on Windows, Android, and the Web companion.</p>
-          <div class="svg-box">
-            <svg viewBox="0 0 500 185" role="img" aria-label="Staged file sharing and explicit download progress bar workflow">
+          <p>Shared files stage in <code>.cache</code> until you click <strong>Download</strong>. Both the PC app and mobile clients stream bytes with a real-time percentage and size bar.</p>
+          <div class="svg-frame">
+            <svg viewBox="0 0 500 165" role="img" aria-label="Staged file download progress workflow">
               <defs>
-                <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                  <path d="M0,1 L10,5 L0,9 z" fill="#a78bfa" />
+                <marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M0,1 L10,5 L0,9 z" fill="#2563eb" />
                 </marker>
               </defs>
-              <!-- Upload -->
-              <rect x="12" y="22" width="136" height="68" rx="10" fill="#111a2e" stroke="#2e4570" />
-              <text x="80" y="44" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">1. Share File</text>
-              <text x="80" y="60" text-anchor="middle" fill="#94a3b8" font-size="8.5">Explorer Ctrl+C (≤25 MB)</text>
-              <text x="80" y="75" text-anchor="middle" fill="#94a3b8" font-size="8.5">or Mobile Pick (≤50 MB)</text>
-              <line x1="150" y1="56" x2="176" y2="56" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#arr3)" />
+              <rect x="8" y="14" width="144" height="60" rx="8" class="s-card" />
+              <text x="80" y="36" text-anchor="middle" class="s-title" font-size="9.5" font-weight="700">1. Share File</text>
+              <text x="80" y="52" text-anchor="middle" class="s-sub" font-size="8.5">PC ≤25 MB / Phone ≤50 MB</text>
+              <line x1="154" y1="44" x2="176" y2="44" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m3)" />
 
-              <!-- Cache -->
-              <rect x="180" y="22" width="136" height="68" rx="10" fill="#111a2e" stroke="#8b5cf6" />
-              <text x="248" y="44" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">2. Staged Safely</text>
-              <text x="248" y="60" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Sanitized name in .cache</text>
-              <text x="248" y="75" text-anchor="middle" fill="#94a3b8" font-size="8.5">+ Content-Length served</text>
-              <line x1="318" y1="56" x2="344" y2="56" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#arr3)" />
+              <rect x="180" y="14" width="140" height="60" rx="8" class="s-card" />
+              <text x="250" y="36" text-anchor="middle" class="s-title" font-size="9.5" font-weight="700">2. Cache Stage</text>
+              <text x="250" y="52" text-anchor="middle" class="s-sub" font-size="8.5">Sanitized name + size</text>
+              <line x1="322" y1="44" x2="344" y2="44" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m3)" />
 
-              <!-- Click Download -->
-              <rect x="348" y="22" width="140" height="68" rx="10" fill="rgba(13,148,136,0.12)" stroke="#14b8a6" />
-              <text x="418" y="44" text-anchor="middle" fill="#2dd4bf" font-size="10" font-weight="700">3. Click Download</text>
-              <text x="418" y="60" text-anchor="middle" fill="#cbd5e1" font-size="8.5">PC: 64 KB chunks</text>
-              <text x="418" y="75" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Phone: Resumable stream</text>
+              <rect x="348" y="14" width="144" height="60" rx="8" class="s-card" />
+              <text x="420" y="36" text-anchor="middle" class="s-accent" font-size="9.5" font-weight="700">3. Click Download</text>
+              <text x="420" y="52" text-anchor="middle" class="s-sub" font-size="8.5">64 KB / resumable stream</text>
 
-              <!-- Progress Bar Preview -->
-              <rect x="12" y="108" width="476" height="60" rx="10" fill="#0d1526" stroke="#1e2d4a" />
-              <text x="26" y="128" fill="#e2e8f0" font-size="9.5" font-weight="700">Live Card Progress: project-assets.zip</text>
-              <text x="474" y="128" text-anchor="end" fill="#2dd4bf" font-size="9.5" font-weight="700">68% • 12.2 / 18.0 MB</text>
-              <rect x="26" y="140" width="448" height="10" rx="5" fill="#1e293b" />
-              <rect x="26" y="140" width="305" height="10" rx="5" fill="#14b8a6" />
+              <rect x="8" y="90" width="484" height="62" rx="8" class="s-box" />
+              <text x="22" y="110" class="s-title" font-size="9" font-weight="700">project-assets.zip</text>
+              <text x="478" y="110" text-anchor="end" class="s-ok" font-size="9" font-weight="700">68% • 12.2 / 18.0 MB</text>
+              <rect x="22" y="122" width="456" height="9" rx="4.5" fill="#cbd5e1" opacity="0.45" />
+              <rect x="22" y="122" width="310" height="9" rx="4.5" fill="#0d9488" />
             </svg>
           </div>
         </article>
 
-        <!-- SVG 4: LAN Security & Zero-Redundancy UI -->
-        <article class="visual-card">
-          <div class="visual-card-head">
-            <h3>LAN Security &amp; Smart Card UI</h3>
-            <span class="chip chip-amber">PIN + Token Auth</span>
+        <article class="card">
+          <div class="card-top">
+            <h3>LAN Security &amp; Clean Cards</h3>
+            <span class="meta-tag">server.py + gui.py</span>
           </div>
-          <p>Every request and WebSocket frame is gated by a persistent 24-byte token and 6-digit PIN. Auto-synced items suppress redundant Copy buttons so your feed stays focused.</p>
-          <div class="svg-box">
-            <svg viewBox="0 0 500 185" role="img" aria-label="Token pairing security and auto-copied UI status comparison">
-              <!-- Security Box -->
-              <rect x="12" y="18" width="228" height="148" rx="10" fill="#111a2e" stroke="#2e4570" />
-              <text x="26" y="40" fill="#fcd34d" font-size="10.5" font-weight="700">Local Network Auth</text>
-              <text x="26" y="60" fill="#cbd5e1" font-size="8.5">• 6-digit PIN → POST /api/pair</text>
-              <text x="26" y="77" fill="#cbd5e1" font-size="8.5">• Or scan QR with ?token=...</text>
-              <text x="26" y="94" fill="#cbd5e1" font-size="8.5">• secrets.compare_digest() check</text>
-              <text x="26" y="111" fill="#cbd5e1" font-size="8.5">• 1-click "New PIN" revokes old phones</text>
-              <rect x="26" y="126" width="200" height="26" rx="6" fill="rgba(245,158,11,0.12)" stroke="#b45309" />
-              <text x="126" y="143" text-anchor="middle" fill="#fcd34d" font-size="8.5" font-weight="700">0 Bytes Leave Your Wi-Fi</text>
+          <p>Every endpoint checks your pairing token using <code>secrets.compare_digest</code>. Items auto-synced to your clipboard display a status label instead of redundant Copy buttons.</p>
+          <div class="svg-frame">
+            <svg viewBox="0 0 500 165" role="img" aria-label="LAN authentication and clean clipboard card actions">
+              <rect x="8" y="14" width="234" height="138" rx="8" class="s-card" />
+              <text x="22" y="36" class="s-title" font-size="10" font-weight="700">LAN Pairing &amp; Auth</text>
+              <text x="22" y="56" class="s-sub" font-size="8.5">• 6-digit PIN → POST /api/pair</text>
+              <text x="22" y="73" class="s-sub" font-size="8.5">• QR scan passes ?token=...</text>
+              <text x="22" y="90" class="s-sub" font-size="8.5">• Bearer / query token check</text>
+              <text x="22" y="107" class="s-sub" font-size="8.5">• New PIN revokes old sessions</text>
+              <text x="22" y="132" class="s-ok" font-size="8.5" font-weight="700">Zero external internet traffic</text>
 
-              <!-- Smart UI Box -->
-              <rect x="256" y="18" width="232" height="148" rx="10" fill="#111a2e" stroke="#1e2d4a" />
-              <text x="270" y="40" fill="#93c5fd" font-size="10.5" font-weight="700">Smart Card Actions</text>
+              <rect x="258" y="14" width="234" height="138" rx="8" class="s-card" />
+              <text x="272" y="36" class="s-title" font-size="10" font-weight="700">Card Action Rules</text>
+              <rect x="272" y="48" width="206" height="40" rx="6" class="s-box" />
+              <text x="282" y="64" class="s-title" font-size="8.5" font-weight="600">Auto-synced Text / Image</text>
+              <text x="282" y="78" class="s-ok" font-size="8.5" font-weight="700">✓ Synced to clipboard</text>
 
-              <rect x="270" y="52" width="204" height="44" rx="7" fill="#1e293b" />
-              <text x="280" y="69" fill="#e2e8f0" font-size="8.5" font-weight="600">Incoming Text / Image</text>
-              <text x="280" y="85" fill="#34d399" font-size="8.5" font-weight="700">✓ Synced to clipboard (No Copy btn)</text>
-
-              <rect x="270" y="106" width="204" height="46" rx="7" fill="#1e293b" />
-              <text x="280" y="123" fill="#e2e8f0" font-size="8.5" font-weight="600">Shared File / Saveable Image</text>
-              <rect x="280" y="130" width="90" height="16" rx="4" fill="#0d9488" />
-              <text x="325" y="141" text-anchor="middle" fill="#fff" font-size="8" font-weight="700">Download (0-100%)</text>
+              <rect x="272" y="98" width="206" height="42" rx="6" class="s-box" />
+              <text x="282" y="114" class="s-title" font-size="8.5" font-weight="600">Shared File / Save Image</text>
+              <text x="282" y="129" class="s-accent" font-size="8.5" font-weight="700">[Download] → Progress bar</text>
             </svg>
           </div>
         </article>
       </div>
+    </div>
+  </section>
 
-      <!-- Highlight Cards -->
-      <div class="mini-grid">
-        <div class="mini-card">
-          <span class="chip chip-blue">Zero-Install Fallback</span>
-          <h4>Built-in Web / PWA Companion</h4>
-          <p>On iPhone or guest devices without an APK, scan the PC's QR code with your camera to open a mobile-ready PWA served straight from ClipSync.exe.</p>
+  <section id="tech">
+    <div class="container">
+      <div class="section-head">
+        <h2>Technology Stack</h2>
+        <p>Built on native Win32 clipboard APIs, FastAPI WebSockets, React Native, and Kotlin.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Windows Desktop (.exe)</h3>
+          <ul class="spec-list">
+            <li><strong>Runtime &amp; Server:</strong> Python 3.14, FastAPI, Uvicorn, WebSockets</li>
+            <li><strong>UI &amp; Tray:</strong> CustomTkinter, pystray, qrcode, Pillow</li>
+            <li><strong>Clipboard:</strong> Win32 ctypes (<code>CF_UNICODETEXT</code>, <code>CF_DIB</code>, <code>CF_HDROP</code>)</li>
+            <li><strong>Packaging:</strong> PyInstaller standalone binary</li>
+          </ul>
         </div>
-        <div class="mini-card">
-          <span class="chip chip-emerald">Windows Integration</span>
-          <h4>Tray App &amp; Startup Toggle</h4>
-          <p>Closing the desktop window keeps sync alive in the Windows System Tray, with single-instance protection and an optional Start with Windows toggle.</p>
+
+        <div class="card">
+          <h3>Android Mobile (.apk)</h3>
+          <ul class="spec-list">
+            <li><strong>Framework:</strong> React Native 0.76.9, Expo SDK 52, TypeScript</li>
+            <li><strong>Background Sync:</strong> Custom Kotlin <code>Service</code> + OkHttp3 WebSockets</li>
+            <li><strong>Device APIs:</strong> expo-camera, expo-clipboard, expo-file-system, expo-sharing</li>
+            <li><strong>UI:</strong> <code>react-native-safe-area-context</code></li>
+          </ul>
         </div>
-        <div class="mini-card">
-          <span class="chip chip-violet">Native Formats</span>
-          <h4>Real Paste Compatibility</h4>
-          <p>Incoming phone photos write as Windows CF_DIB bitmaps and files as CF_HDROP, so Ctrl + V works directly in Paint, Word, WhatsApp, and Explorer.</p>
+
+        <div class="card">
+          <h3>Web PWA &amp; Testing</h3>
+          <ul class="spec-list">
+            <li><strong>Web Companion:</strong> Served by <code>ClipSync.exe</code> at <code>http://&lt;PC-IP&gt;:8765</code></li>
+            <li><strong>Features:</strong> WebSocket feed, XHR download progress, PWA manifest</li>
+            <li><strong>Verification:</strong> pytest, httpx, TypeScript (<code>tsc --noEmit</code>)</li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TECH STACK -->
-  <section id="stack" style="padding-top: 10px;">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">Technology</div>
-        <h2>Built with Native Platform Primitives</h2>
-        <p>Lightweight dependencies paired with direct Win32 and Android APIs for low latency and minimal overhead.</p>
-      </div>
-
-      <div class="stack-grid">
-        <div class="stack-card">
-          <h4>Windows Desktop (.exe)</h4>
-          <div class="tags">
-            <span class="tag">Python 3.14</span>
-            <span class="tag">FastAPI</span>
-            <span class="tag">Uvicorn</span>
-            <span class="tag">WebSockets</span>
-            <span class="tag">CustomTkinter</span>
-            <span class="tag">pystray</span>
-            <span class="tag">Pillow</span>
-            <span class="tag">Win32 ctypes</span>
-            <span class="tag">PyInstaller</span>
-          </div>
-        </div>
-        <div class="stack-card">
-          <h4>Android Mobile App (.apk)</h4>
-          <div class="tags">
-            <span class="tag">React Native 0.76.9</span>
-            <span class="tag">Expo SDK 52</span>
-            <span class="tag">TypeScript</span>
-            <span class="tag">Kotlin Service</span>
-            <span class="tag">OkHttp3 WS</span>
-            <span class="tag">expo-camera</span>
-            <span class="tag">expo-clipboard</span>
-            <span class="tag">expo-file-system</span>
-          </div>
-        </div>
-        <div class="stack-card">
-          <h4>Web Companion &amp; QA</h4>
-          <div class="tags">
-            <span class="tag">HTML5 / CSS3 / JS</span>
-            <span class="tag">PWA Manifest</span>
-            <span class="tag">Service Worker</span>
-            <span class="tag">XHR Progress</span>
-            <span class="tag">pytest</span>
-            <span class="tag">httpx</span>
-            <span class="tag">tsc --noEmit</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DOWNLOAD SECTION -->
   <section id="download">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Get Started</div>
-        <h2>Download &amp; Connect in 30 Seconds</h2>
-        <p>Grab the Windows executable and Android APK from the GitHub Releases page—no compilation required.</p>
+        <h2>Download &amp; Setup</h2>
+        <p>Grab the ready-to-run executables from GitHub Releases or view the full setup guide.</p>
       </div>
 
-      <div class="download-grid">
+      <div class="grid-3">
         <div class="dl-card">
           <div>
-            <span class="file-pill">Windows 10 / 11</span>
+            <span class="meta-tag">Windows 10 / 11</span>
             <h3>ClipSync.exe</h3>
-            <ul>
-              <li>Double-click to run (no Python install needed).</li>
-              <li>Click <strong>Allow</strong> on Private networks if Windows Firewall prompts.</li>
-              <li>Minimizes to System Tray and shows pairing QR + 6-digit PIN.</li>
+            <ul class="spec-list">
+              <li>Double-click to run (no Python required).</li>
+              <li>Allow Private network access if Windows Firewall prompts.</li>
+              <li>Closing the window keeps sync active in the System Tray.</li>
             </ul>
           </div>
-          <a href="./releases/pc/ClipSync.exe" class="btn btn-primary">Download ClipSync.exe</a>
+          <a href="https://github.com/KeshavAbhishek/clipSync/releases" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.exe</a>
         </div>
 
         <div class="dl-card">
           <div>
-            <span class="file-pill">Android (arm64-v8a)</span>
+            <span class="meta-tag">Android (arm64-v8a)</span>
             <h3>ClipSync.apk</h3>
-            <ul>
+            <ul class="spec-list">
               <li>Install APK and allow notifications for background sync.</li>
-              <li>Tap <strong>Scan QR Code on PC</strong> on the same Wi-Fi.</li>
+              <li>Scan the PC QR code or enter the IP &amp; 6-digit PIN.</li>
               <li>Receives PC text &amp; images even while minimized.</li>
             </ul>
           </div>
-          <a href="./releases/mobile/ClipSync.apk" class="btn btn-teal">Download ClipSync.apk</a>
+          <a href="https://github.com/KeshavAbhishek/clipSync/releases" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.apk</a>
         </div>
 
         <div class="dl-card">
           <div>
-            <span class="file-pill">iOS &amp; Any Browser</span>
-            <h3>Instant Web PWA</h3>
-            <ul>
-              <li>No app installation required.</li>
-              <li>Scan the PC QR code with your phone's Camera app.</li>
-              <li>Tap <strong>Add to Home Screen</strong> in Safari or Chrome.</li>
+            <span class="meta-tag">iOS / Browser / Docs</span>
+            <h3>Setup Guide &amp; PWA</h3>
+            <ul class="spec-list">
+              <li>On iPhone, scan the PC QR code with the Camera app.</li>
+              <li>Tap <strong>Add to Home Screen</strong> to use as a PWA.</li>
+              <li>Full instructions, source layout, and release notes on GitHub.</li>
             </ul>
           </div>
-          <a href="README.md" class="btn btn-ghost">Read Setup Guide</a>
+          <a href="https://github.com/KeshavAbhishek/clipSync" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Read Setup Guide</a>
         </div>
       </div>
     </div>
@@ -1099,9 +832,9 @@
     <div class="container footer-inner">
       <span>ClipSync • Local Wi-Fi Phone &amp; Laptop Clipboard Sync</span>
       <div class="footer-links">
-        <a href="README.md">README</a>
+        <a href="https://github.com/KeshavAbhishek/clipSync" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/KeshavAbhishek/clipSync/releases" target="_blank" rel="noopener noreferrer">Releases</a>
         <a href="LICENSE">MIT License</a>
-        <a href="./releases/">Releases</a>
       </div>
     </div>
   </footer>
@@ -1110,47 +843,49 @@
     const STEPS = {
       pair: {
         tag: "PAIRING",
-        text: "ClipSync.exe discovers your active LAN IPv4 address, starts FastAPI on port 8765, and renders a QR code containing your local URL + 24-byte token (or enter the 6-digit PIN manually)."
+        text: "ClipSync.exe detects your local LAN IPv4 address, binds FastAPI on port 8765, and shows a QR code with your URL and token (or enter the 6-digit PIN manually)."
       },
       pc2phone: {
         tag: "PC → PHONE",
-        text: "ClipboardWatcher debounces GetClipboardSequenceNumber(), hashes text or normalized RGBA screenshot pixels, and pushes over WebSocket. On Android, ClipSyncForegroundService writes it straight to ClipboardManager."
+        text: "ClipboardWatcher debounces GetClipboardSequenceNumber(), hashes text or normalized RGBA pixels, and broadcasts over WebSocket. On Android, ClipSyncForegroundService writes straight to ClipboardManager."
       },
       phone2pc: {
         tag: "PHONE → PC",
-        text: "Copying text or images in ClipSync—or switching back into ClipSync—uploads to /api/text or /api/upload. Windows writes CF_UNICODETEXT, CF_DIB, or CF_HDROP while suppressing echo hashes."
+        text: "Copying in ClipSync—or switching back to it—pushes text or images to /api/text or /api/upload. Windows writes CF_UNICODETEXT, CF_DIB, or CF_HDROP while suppressing echo hashes."
       },
       files: {
         tag: "DOWNLOADS",
-        text: "Shared files are staged in .cache until you tap Download. Windows copies chunks to Downloads\\ClipSync with a CTkProgressBar; Mobile streams bytes via FileSystem.createDownloadResumable with live percentage."
+        text: "Shared files stage in .cache until Download is clicked. Windows copies chunks to Downloads\\ClipSync with a CTkProgressBar; Mobile streams bytes via FileSystem.createDownloadResumable."
       }
     };
 
-    const buttons = document.querySelectorAll(".step-btn");
+    const stepBtns = document.querySelectorAll(".step-btn");
     const stepTag = document.getElementById("stepTag");
     const stepText = document.getElementById("stepText");
 
-    buttons.forEach((btn) => {
+    stepBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        buttons.forEach((b) => b.classList.remove("active"));
+        stepBtns.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const data = STEPS[btn.dataset.step];
-        if (data) {
-          stepTag.textContent = data.tag;
-          stepText.textContent = data.text;
+        const info = STEPS[btn.dataset.step];
+        if (info) {
+          stepTag.textContent = info.tag;
+          stepText.textContent = info.text;
         }
       });
     });
 
     const themeBtn = document.getElementById("themeToggle");
-    const themeIcon = document.getElementById("themeIcon");
     const themeLabel = document.getElementById("themeLabel");
+    const themeSvg = document.getElementById("themeSvg");
+    const MOON_PATH = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    const SUN_PATH = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>';
 
     function applyTheme(theme, persist) {
       document.documentElement.setAttribute("data-theme", theme);
       const isLight = theme === "light";
-      themeIcon.textContent = isLight ? "🌙" : "☀️";
       themeLabel.textContent = isLight ? "Dark" : "Day";
+      themeSvg.innerHTML = isLight ? MOON_PATH : SUN_PATH;
       if (persist) {
         try { localStorage.setItem("clipsync_theme", theme); } catch (e) {}
       }
