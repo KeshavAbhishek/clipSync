@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-macos-arm64-dmg:
-    runs-on: macos-14 # Native Apple Silicon (M1 arm64)
+    runs-on: macos-15 # Native Apple Silicon (arm64)
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
