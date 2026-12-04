@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build a native Apple Silicon (arm64) ClipSync.app and package it into ClipSync-mac-arm64.dmg.
-# Must be run on macOS (e.g., MacBook Air M1 A2337 or GitHub Actions macos-14 arm64 runner).
+# Build a native macOS ClipSync.app (arm64 on Apple Silicon, x86_64 on Intel) and package it into a .dmg.
+# Must be run on macOS (e.g., MacBook Air M1 A2337 or GitHub Actions macOS runner).
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "Error: macOS .app and .dmg packaging requires macOS (Darwin) with PyInstaller + hdiutil." >&2
@@ -13,10 +13,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 LAPTOP_ROOT="${REPO_ROOT}/Laptop"
 OUT_DIR="${REPO_ROOT}/releases/mac"
-DMG_NAME="ClipSync-mac-arm64.dmg"
+ARCH="${CLIPSYNC_MAC_ARCH:-$(uname -m)}"
+DMG_NAME="ClipSync-mac-${ARCH}.dmg"
 DMG_PATH="${OUT_DIR}/${DMG_NAME}"
 VENV_DIR="${LAPTOP_ROOT}/.venv-mac"
-ARCH="${CLIPSYNC_MAC_ARCH:-arm64}"
 
 cd "${LAPTOP_ROOT}"
 
@@ -91,4 +91,4 @@ hdiutil create \
   -format UDZO \
   "${DMG_PATH}"
 
-echo "Built Apple Silicon DMG: ${DMG_PATH}"
+echo "Built macOS DMG (${ARCH}): ${DMG_PATH}"
