@@ -358,7 +358,7 @@
       width: 100%;
       max-width: 390px;
       background: var(--bg);
-      color: var(--fg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 28px 24px 24px;
@@ -373,8 +373,8 @@
       height: 32px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--bg-muted);
-      color: var(--fg);
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 1.15rem;
       line-height: 1;
       cursor: pointer;
@@ -382,7 +382,7 @@
       align-items: center;
       justify-content: center;
     }
-    .qr-close:hover { background: var(--bg-subtle); }
+    .qr-close:hover { background: var(--border); }
     .qr-modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
     .qr-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 18px; }
     .qr-box {
@@ -407,7 +407,7 @@
       font-size: 0.76rem;
       color: var(--muted);
       word-break: break-all;
-      background: var(--bg-muted);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
@@ -871,7 +871,7 @@
               <li>Closing the window keeps sync active in the System Tray.</li>
             </ul>
           </div>
-          <a href="./releases/pc/ClipSync.exe" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.exe</a>
+          <a id="exeDownloadBtn" href="./releases/pc/ClipSync.exe" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.exe</a>
         </div>
 
         <div class="dl-card">
@@ -1160,11 +1160,14 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       const apkBtn = document.getElementById("apkDownloadBtn");
+      const exeBtn = document.getElementById("exeDownloadBtn");
       const overlay = document.getElementById("qrOverlay");
+      const exeOverlay = document.getElementById("exeOverlay");
       const closeBtn = document.getElementById("qrCloseBtn");
+      const exeCloseBtn = document.getElementById("exeCloseBtn");
+      const exeGotItBtn = document.getElementById("exeGotItBtn");
       const qrMount = document.getElementById("qrMount");
       const qrTargetLabel = document.getElementById("qrTargetLabel");
-      if (!apkBtn || !overlay) return;
 
       function openQrModal() {
         const relPath = "./releases/mobile/ClipSync.apk";
@@ -1180,24 +1183,55 @@
       function closeQrModal() {
         overlay.classList.remove("open");
         overlay.setAttribute("aria-hidden", "true");
-        apkBtn.focus();
+        if(apkBtn) apkBtn.focus();
+      }
+
+      function openExeModal() {
+        exeOverlay.classList.add("open");
+        exeOverlay.setAttribute("aria-hidden", "false");
+        exeCloseBtn.focus();
+      }
+      function closeExeModal() {
+        exeOverlay.classList.remove("open");
+        exeOverlay.setAttribute("aria-hidden", "true");
+        if(exeBtn) exeBtn.focus();
       }
 
       function isMobileDevice() {
         return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(navigator.userAgent || "");
       }
 
-      apkBtn.addEventListener("click", (e) => {
-        if (isMobileDevice()) return;
-        e.preventDefault();
-        openQrModal();
-      });
-      closeBtn.addEventListener("click", closeQrModal);
-      overlay.addEventListener("click", (e) => {
-        if (e.target === overlay) closeQrModal();
-      });
+      if (apkBtn && overlay) {
+        apkBtn.addEventListener("click", (e) => {
+          if (isMobileDevice()) return;
+          e.preventDefault();
+          openQrModal();
+        });
+        closeBtn.addEventListener("click", closeQrModal);
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) closeQrModal();
+        });
+      }
+
+      if (exeBtn && exeOverlay) {
+        exeBtn.addEventListener("click", (e) => {
+          if (isMobileDevice()) {
+            e.preventDefault();
+            openExeModal();
+          }
+        });
+        exeCloseBtn.addEventListener("click", closeExeModal);
+        exeGotItBtn.addEventListener("click", closeExeModal);
+        exeOverlay.addEventListener("click", (e) => {
+          if (e.target === exeOverlay) closeExeModal();
+        });
+      }
+
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && overlay.classList.contains("open")) closeQrModal();
+        if (e.key === "Escape") {
+          if (overlay && overlay.classList.contains("open")) closeQrModal();
+          if (exeOverlay && exeOverlay.classList.contains("open")) closeExeModal();
+        }
       });
     });
   </script>
@@ -1211,6 +1245,17 @@
       <div id="qrTargetLabel" class="qr-target">./releases/mobile/ClipSync.apk</div>
       <div class="qr-actions">
         <a href="./releases/mobile/ClipSync.apk" download="ClipSync.apk" class="btn btn-primary">Download Directly</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exeOverlay" class="qr-overlay" role="dialog" aria-modal="true" aria-labelledby="exeModalTitle" aria-hidden="true">
+    <div class="qr-modal">
+      <button id="exeCloseBtn" type="button" class="qr-close" aria-label="Close dialog">&times;</button>
+      <h3 id="exeModalTitle">Laptop Required</h3>
+      <p class="qr-sub">ClipSync.exe is a Windows application. Please download this file on your laptop or desktop PC.</p>
+      <div class="qr-actions">
+        <button id="exeGotItBtn" class="btn btn-primary" style="width: 100%;">Got it</button>
       </div>
     </div>
   </div>
