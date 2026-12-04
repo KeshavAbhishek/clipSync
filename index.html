@@ -340,6 +340,81 @@
     }
     .svg-frame svg { width: 100%; height: auto; display: block; }
 
+    /* APK QR Modal */
+    .qr-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .qr-overlay.open { display: flex; }
+    .qr-modal {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .qr-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--fg);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-close:hover { background: var(--bg-subtle); }
+    .qr-modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+    .qr-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 18px; }
+    .qr-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .qr-box svg {
+      width: 260px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+    .qr-target {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      word-break: break-all;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 16px;
+    }
+    .qr-actions { display: flex; gap: 10px; justify-content: center; }
+
     /* Specs / Stack */
     .grid-3 {
       display: grid;
@@ -809,7 +884,7 @@
               <li>Receives PC text &amp; images even while minimized.</li>
             </ul>
           </div>
-          <a href="./releases/mobile/ClipSync.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.apk</a>
+          <a id="apkDownloadBtn" href="./releases/mobile/ClipSync.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.apk</a>
         </div>
 
         <div class="dl-card">
@@ -896,6 +971,248 @@
       const current = document.documentElement.getAttribute("data-theme") || "light";
       applyTheme(current === "light" ? "dark" : "light", true);
     });
+
+    // Self-contained QR encoder (Byte mode, EC Level M, Versions 1-10)
+    const QR_EXP = new Uint8Array(512), QR_LOG = new Uint8Array(256);
+    for (let i = 0, x = 1; i < 255; i++) {
+      QR_EXP[i] = x;
+      QR_EXP[i + 255] = x;
+      QR_LOG[x] = i;
+      x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+    }
+    function qrMul(a, b) { return a === 0 || b === 0 ? 0 : QR_EXP[QR_LOG[a] + QR_LOG[b]]; }
+    function qrRsGen(deg) {
+      let g = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(g.length + 1).fill(0);
+        for (let j = 0; j < g.length; j++) {
+          next[j] ^= g[j];
+          next[j + 1] ^= qrMul(g[j], QR_EXP[i]);
+        }
+        g = next;
+      }
+      return g;
+    }
+    function qrRsRem(data, deg) {
+      const gen = qrRsGen(deg), res = data.concat(new Array(deg).fill(0));
+      for (let i = 0; i < data.length; i++) {
+        const c = res[i];
+        if (c !== 0) for (let j = 0; j < gen.length; j++) res[i + j] ^= qrMul(gen[j], c);
+      }
+      return res.slice(data.length);
+    }
+    const QR_M = [null,
+      [26,10,1,16,0,0],[44,16,1,28,0,0],[70,26,1,44,0,0],[100,18,2,32,0,0],[134,24,2,43,0,0],
+      [172,16,4,27,0,0],[196,18,4,31,0,0],[242,22,2,38,2,39],[292,22,3,36,2,37],[346,26,4,43,1,44]
+    ];
+    const QR_ALIGN = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+    const QR_FMT_M = [0x5412,0x5125,0x5e7c,0x5b4b,0x45f9,0x40ce,0x4f97,0x4aa0];
+    const QR_VER_BITS = [0,0,0,0,0,0,0,0x07c94,0x085bc,0x09a99,0x0a4d3];
+
+    function buildQrSvg(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let ver = 1;
+      for (; ver <= 10; ver++) {
+        const t = QR_M[ver];
+        const capBits = (t[2] * t[3] + t[4] * t[5]) * 8;
+        const hdrBits = 4 + (ver <= 9 ? 8 : 16);
+        if (hdrBits + bytes.length * 8 <= capBits) break;
+      }
+      if (ver > 10) return "";
+      const [, ecLen, b1, d1, b2, d2] = QR_M[ver];
+      const capBytes = b1 * d1 + b2 * d2;
+      const bits = [];
+      const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+      push(4, 4);
+      push(bytes.length, ver <= 9 ? 8 : 16);
+      for (const b of bytes) push(b, 8);
+      const rem = capBytes * 8 - bits.length;
+      for (let i = 0; i < Math.min(4, rem); i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      const cw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+        cw.push(v);
+      }
+      const pads = [0xec, 0x11];
+      for (let i = 0; cw.length < capBytes; i++) cw.push(pads[i & 1]);
+
+      const dBlocks = [], eBlocks = [];
+      let off = 0;
+      for (let i = 0; i < b1 + b2; i++) {
+        const len = i < b1 ? d1 : d2;
+        const blk = cw.slice(off, off + len); off += len;
+        dBlocks.push(blk); eBlocks.push(qrRsRem(blk, ecLen));
+      }
+      const stream = [];
+      const maxD = Math.max(d1, d2);
+      for (let i = 0; i < maxD; i++) for (const blk of dBlocks) if (i < blk.length) stream.push(blk[i]);
+      for (let i = 0; i < ecLen; i++) for (const blk of eBlocks) stream.push(blk[i]);
+
+      const size = ver * 4 + 17;
+      const mat = Array.from({ length: size }, () => new Int8Array(size));
+      const func = Array.from({ length: size }, () => new Uint8Array(size));
+      const setF = (r, c, v) => { mat[r][c] = v ? 1 : 0; func[r][c] = 1; };
+      const finder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const inRing = r >= 0 && r <= 6 && c >= 0 && c <= 6 &&
+            (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setF(rr, cc, inRing ? 1 : 0);
+        }
+      };
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { setF(6, i, (i & 1) ^ 1); setF(i, 6, (i & 1) ^ 1); }
+      setF(size - 8, 8, 1);
+      const ap = QR_ALIGN[ver];
+      for (const r0 of ap) for (const c0 of ap) {
+        if ((r0 === 6 && c0 === 6) || (r0 === 6 && c0 === size - 7) || (r0 === size - 7 && c0 === 6)) continue;
+        for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+          setF(r0 + r, c0 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0);
+        }
+      }
+      for (let i = 0; i <= 8; i++) { func[8][i] = 1; func[i][8] = 1; }
+      for (let i = size - 8; i < size; i++) func[8][i] = 1;
+      for (let i = size - 7; i < size; i++) func[i][8] = 1;
+      if (ver >= 7) {
+        const vb = QR_VER_BITS[ver];
+        for (let i = 0; i < 18; i++) {
+          const b = (vb >>> i) & 1, a = Math.floor(i / 3), d = i % 3;
+          setF(size - 11 + d, a, b); setF(a, size - 11 + d, b);
+        }
+      }
+
+      const bitStream = [];
+      for (const b of stream) for (let i = 7; i >= 0; i--) bitStream.push((b >>> i) & 1);
+      let idx = 0, up = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < size; step++) {
+          const r = up ? size - 1 - step : step;
+          for (const dc of [0, -1]) {
+            const c = col + dc;
+            if (!func[r][c]) mat[r][c] = idx < bitStream.length ? bitStream[idx++] : 0;
+          }
+        }
+        up = !up;
+      }
+
+      const maskFn = [
+        (r, c) => (r + c) % 2 === 0,
+        (r, c) => r % 2 === 0,
+        (r, c) => c % 3 === 0,
+        (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+        (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+        (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+      ];
+      function makeMasked(m) {
+        const g = mat.map(row => Array.from(row));
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!func[r][c] && maskFn[m](r, c)) g[r][c] ^= 1;
+        const fb = QR_FMT_M[m];
+        for (let i = 0; i <= 5; i++) g[8][i] = (fb >>> (14 - i)) & 1;
+        g[8][7] = (fb >>> 8) & 1;
+        g[8][8] = (fb >>> 7) & 1;
+        g[7][8] = (fb >>> 6) & 1;
+        for (let i = 9; i <= 14; i++) g[14 - i][8] = (fb >>> (14 - i)) & 1;
+        for (let i = 0; i < 8; i++) g[8][size - 1 - i] = (fb >>> i) & 1;
+        for (let i = 0; i < 7; i++) g[size - 1 - i][8] = (fb >>> (14 - i)) & 1;
+        g[size - 8][8] = 1;
+        return g;
+      }
+      function penalty(g) {
+        let p = 0, dark = 0;
+        for (let r = 0; r < size; r++) {
+          let rr = 1, cc = 1;
+          for (let c = 0; c < size; c++) {
+            dark += g[r][c];
+            if (c > 0) { if (g[r][c] === g[r][c - 1]) rr++; else { if (rr >= 5) p += 3 + rr - 5; rr = 1; } }
+            if (c > 0) { if (g[c][r] === g[c - 1][r]) cc++; else { if (cc >= 5) p += 3 + cc - 5; cc = 1; } }
+          }
+          if (rr >= 5) p += 3 + rr - 5;
+          if (cc >= 5) p += 3 + cc - 5;
+        }
+        for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+          const v = g[r][c];
+          if (v === g[r][c + 1] && v === g[r + 1][c] && v === g[r + 1][c + 1]) p += 3;
+        }
+        const pct = Math.abs((dark * 100) / (size * size) - 50);
+        return p + Math.floor(pct / 5) * 10;
+      }
+
+      let best = makeMasked(0), bestScore = penalty(best);
+      for (let m = 1; m < 8; m++) {
+        const g = makeMasked(m), s = penalty(g);
+        if (s < bestScore) { bestScore = s; best = g; }
+      }
+
+      const quiet = 4, dim = size + quiet * 2;
+      let path = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (best[r][c]) path += `M${c + quiet},${r + quiet}h1v1h-1z`;
+        }
+      }
+      return `<svg viewBox="0 0 ${dim} ${dim}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code to download ClipSync.apk"><rect width="${dim}" height="${dim}" fill="#ffffff"/><path d="${path}" fill="#0f172a"/></svg>`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const apkBtn = document.getElementById("apkDownloadBtn");
+      const overlay = document.getElementById("qrOverlay");
+      const closeBtn = document.getElementById("qrCloseBtn");
+      const qrMount = document.getElementById("qrMount");
+      const qrTargetLabel = document.getElementById("qrTargetLabel");
+      if (!apkBtn || !overlay) return;
+
+      function openQrModal() {
+        const relPath = "./releases/mobile/ClipSync.apk";
+        const qrPayload = window.location.protocol.startsWith("http")
+          ? new URL(relPath, window.location.href).href
+          : relPath;
+        qrMount.innerHTML = buildQrSvg(qrPayload);
+        qrTargetLabel.textContent = qrPayload;
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+        closeBtn.focus();
+      }
+      function closeQrModal() {
+        overlay.classList.remove("open");
+        overlay.setAttribute("aria-hidden", "true");
+        apkBtn.focus();
+      }
+
+      function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(navigator.userAgent || "");
+      }
+
+      apkBtn.addEventListener("click", (e) => {
+        if (isMobileDevice()) return;
+        e.preventDefault();
+        openQrModal();
+      });
+      closeBtn.addEventListener("click", closeQrModal);
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeQrModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overlay.classList.contains("open")) closeQrModal();
+      });
+    });
   </script>
+
+  <div id="qrOverlay" class="qr-overlay" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
+    <div class="qr-modal">
+      <button id="qrCloseBtn" type="button" class="qr-close" aria-label="Close QR dialog">&times;</button>
+      <h3 id="qrModalTitle">Scan to Download ClipSync.apk</h3>
+      <p class="qr-sub">Point your phone camera at this QR code to open the APK download.</p>
+      <div id="qrMount" class="qr-box"></div>
+      <div id="qrTargetLabel" class="qr-target">./releases/mobile/ClipSync.apk</div>
+      <div class="qr-actions">
+        <a href="./releases/mobile/ClipSync.apk" download="ClipSync.apk" class="btn btn-primary">Download Directly</a>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
