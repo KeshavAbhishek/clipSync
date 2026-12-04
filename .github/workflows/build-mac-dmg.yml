@@ -1,0 +1,55 @@
+name: Build macOS Apple Silicon DMG
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-macos-arm64-dmg:
+    runs-on: macos-14 # Native Apple Silicon (M1 arm64)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (arm64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "arm64"
+
+      - name: Verify architecture and Tk support
+        run: |
+          uname -m
+          python3 -c "import platform, tkinter; print(platform.machine(), tkinter.TkVersion)"
+
+      - name: Install dependencies and run tests
+        working-directory: Laptop
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python3 -m pytest tests -v
+
+      - name: Build Apple Silicon ClipSync-mac-arm64.dmg
+        run: |
+          chmod +x scripts/build-macos-dmg.sh
+          PYTHON_BIN=python3 ./scripts/build-macos-dmg.sh
+
+      - name: Verify DMG artifact
+        run: |
+          ls -lh releases/mac/ClipSync-mac-arm64.dmg
+          hdiutil verify releases/mac/ClipSync-mac-arm64.dmg
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipSync-mac-arm64-dmg
+          path: releases/mac/ClipSync-mac-arm64.dmg
+          if-no-files-found: error
+
+      - name: Attach DMG to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: releases/mac/ClipSync-mac-arm64.dmg

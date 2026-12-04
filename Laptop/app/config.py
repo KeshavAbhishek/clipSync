@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import plistlib
 import secrets
 import socket
 import string
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 APP_NAME = "ClipSync"
+MAC_LAUNCH_AGENT_ID = "com.clipsync.app"
 DEFAULT_PORT = 8765
 MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB
 MAX_CLIPBOARD_FILE_SYNC_BYTES = 25 * 1024 * 1024  # 25 MB for Explorer Ctrl+C auto-sync
@@ -30,11 +32,17 @@ def get_app_data_dir() -> Path:
         path.mkdir(parents=True, exist_ok=True)
         return path
 
-    appdata = os.environ.get("APPDATA")
-    candidates = [
-        (Path(appdata) / APP_NAME) if appdata else (Path.home() / ".clipsync" / APP_NAME),
-        Path.cwd() / "ClipSyncData",
-    ]
+    if sys.platform == "darwin":
+        candidates = [
+            Path.home() / "Library" / "Application Support" / APP_NAME,
+            Path.cwd() / "ClipSyncData",
+        ]
+    else:
+        appdata = os.environ.get("APPDATA")
+        candidates = [
+            (Path(appdata) / APP_NAME) if appdata else (Path.home() / ".clipsync" / APP_NAME),
+            Path.cwd() / "ClipSyncData",
+        ]
     for path in candidates:
         try:
             path.mkdir(parents=True, exist_ok=True)
@@ -114,7 +122,8 @@ class AppConfig:
         if not self.token:
             self.token = generate_token()
         if not self.device_name:
-            self.device_name = socket.gethostname() or "Windows PC"
+            fallback = "Mac" if sys.platform == "darwin" else "Windows PC"
+            self.device_name = socket.gethostname() or fallback
         if not self.downloads_dir:
             self.downloads_dir = str(get_default_downloads_dir())
 
@@ -163,7 +172,13 @@ class AppConfig:
         self.save(config_path)
 
 
+def _mac_launch_agent_path() -> Path:
+    return Path.home() / "Library" / "LaunchAgents" / f"{MAC_LAUNCH_AGENT_ID}.plist"
+
+
 def is_startup_enabled() -> bool:
+    if sys.platform == "darwin":
+        return _mac_launch_agent_path().exists()
     if sys.platform != "win32":
         return False
     try:
@@ -182,7 +197,30 @@ def is_startup_enabled() -> bool:
 
 
 def set_startup_enabled(enabled: bool) -> bool:
-    """Register or unregister ClipSync in Windows user startup."""
+    """Register or unregister ClipSync at user login (Windows Registry or macOS LaunchAgent)."""
+    if sys.platform == "darwin":
+        plist_path = _mac_launch_agent_path()
+        try:
+            if enabled:
+                plist_path.parent.mkdir(parents=True, exist_ok=True)
+                if getattr(sys, "frozen", False):
+                    args = [sys.executable, "--minimized"]
+                else:
+                    main_script = str(Path(__file__).resolve().parent.parent / "main.py")
+                    args = [sys.executable, main_script, "--minimized"]
+                payload = {
+                    "Label": MAC_LAUNCH_AGENT_ID,
+                    "ProgramArguments": args,
+                    "RunAtLoad": True,
+                }
+                with plist_path.open("wb") as f:
+                    plistlib.dump(payload, f)
+            else:
+                plist_path.unlink(missing_ok=True)
+            return True
+        except OSError:
+            return False
+
     if sys.platform != "win32":
         return False
     try:

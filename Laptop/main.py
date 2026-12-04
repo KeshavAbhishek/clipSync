@@ -1,34 +1,48 @@
 from __future__ import annotations
 
 import argparse
-import ctypes
 import os
 import socket
 import sys
 import traceback
-from ctypes import wintypes
 from tkinter import messagebox
 
+from app.clipboard_factory import create_clipboard
 from app.config import AppConfig, get_app_data_dir, get_lan_ip
 from app.gui import ClipSyncGUI
 from app.server import ConnectionManager, SyncServerThread, build_pairing_url, create_fastapi_app
 from app.store import ClipboardStore
 from app.watcher import ClipboardWatcher
-from app.win_clipboard import WindowsClipboard
 
 ERROR_ALREADY_EXISTS = 183
 
 
 def acquire_single_instance_mutex(name: str = "Global\\ClipSyncLaptopSyncMutex"):
-    if sys.platform != "win32":
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+        kernel32.CreateMutexW.restype = wintypes.HANDLE
+        handle = kernel32.CreateMutexW(None, False, name)
+        if ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
+            return None
+        return handle
+
+    try:
+        import fcntl
+
+        lock_path = get_app_data_dir() / "clipsync.lock"
+        fh = lock_path.open("w", encoding="utf-8")
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fh.write(str(os.getpid()))
+        fh.flush()
+        return fh
+    except OSError:
         return None
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
-    kernel32.CreateMutexW.restype = wintypes.HANDLE
-    handle = kernel32.CreateMutexW(None, False, name)
-    if ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
-        return None
-    return handle
+    except Exception:
+        return True
 
 
 def is_port_available(port: int) -> bool:
@@ -47,10 +61,11 @@ def main() -> int:
     args = parser.parse_args()
 
     mutex = acquire_single_instance_mutex()
-    if sys.platform == "win32" and mutex is None:
+    if mutex is None:
+        location = "menu bar" if sys.platform == "darwin" else "system tray (bottom-right taskbar)"
         messagebox.showinfo(
             "ClipSync Already Running",
-            "ClipSync is already running in the system tray (bottom-right taskbar).",
+            f"ClipSync is already running in the {location}.",
         )
         return 0
 
@@ -66,7 +81,7 @@ def main() -> int:
                 config.save()
                 break
 
-    clipboard = WindowsClipboard()
+    clipboard = create_clipboard()
     store = ClipboardStore(config=config, clipboard=clipboard)
     manager = ConnectionManager()
     fastapi_app = create_fastapi_app(config=config, store=store, manager=manager)

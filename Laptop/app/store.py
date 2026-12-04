@@ -10,7 +10,7 @@ from typing import Callable, Optional
 
 from .config import AppConfig
 from .models import ClipboardItem
-from .win_clipboard import WindowsClipboard, sha256_bytes, sha256_file, sha256_text
+from .clipboard_base import ClipboardBackend, sha256_bytes, sha256_file, sha256_text
 
 _SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
@@ -26,7 +26,7 @@ def sanitize_filename(name: str, fallback: str = "file.bin") -> str:
 class ClipboardStore:
     """Thread-safe clipboard item store, file storage, and sync coordinator."""
 
-    def __init__(self, config: AppConfig, clipboard: WindowsClipboard) -> None:
+    def __init__(self, config: AppConfig, clipboard: ClipboardBackend) -> None:
         self.config = config
         self.clipboard = clipboard
         self._lock = threading.RLock()

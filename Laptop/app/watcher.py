@@ -5,16 +5,16 @@ import time
 from datetime import datetime
 from typing import Optional
 
+from .clipboard_base import ClipboardBackend
 from .store import ClipboardStore
-from .win_clipboard import WindowsClipboard
 
 
 class ClipboardWatcher:
-    """Polls Windows GetClipboardSequenceNumber() at low overhead and pushes new items."""
+    """Polls OS clipboard sequence/change numbers at low overhead and pushes new items."""
 
     def __init__(
         self,
-        clipboard: WindowsClipboard,
+        clipboard: ClipboardBackend,
         store: ClipboardStore,
         device_name: str,
         poll_interval: float = 0.25,

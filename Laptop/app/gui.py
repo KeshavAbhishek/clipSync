@@ -60,7 +60,7 @@ def _format_time(iso_str: str) -> str:
 
 
 class ClipSyncGUI:
-    """Modern CustomTkinter dashboard + Windows System Tray controller."""
+    """Modern CustomTkinter dashboard + Desktop System Tray / Menu Bar controller."""
 
     def __init__(
         self,
@@ -88,12 +88,23 @@ class ClipSyncGUI:
         self.root.minsize(780, 520)
         self.root.protocol("WM_DELETE_WINDOW", self.hide_to_tray)
 
-        ico_path = resource_path("assets/icon.ico")
-        if ico_path.exists():
-            try:
-                self.root.iconbitmap(str(ico_path))
-            except Exception:
-                pass
+        if sys.platform == "win32":
+            ico_path = resource_path("assets/icon.ico")
+            if ico_path.exists():
+                try:
+                    self.root.iconbitmap(str(ico_path))
+                except Exception:
+                    pass
+        else:
+            png_path = resource_path("web/icon.png")
+            if png_path.exists():
+                try:
+                    from PIL import ImageTk
+
+                    self._window_icon_ref = ImageTk.PhotoImage(file=str(png_path))
+                    self.root.iconphoto(True, self._window_icon_ref)
+                except Exception:
+                    pass
 
         self._build_layout()
         self._refresh_pairing_card()
@@ -102,8 +113,12 @@ class ClipSyncGUI:
         self.store.subscribe(self._on_store_event)
         self.manager.on_count_change = self._on_clients_changed
 
-        self.tray_icon = self._create_tray()
-        self.tray_icon.run_detached()
+        self.tray_icon: Optional[pystray.Icon] = None
+        try:
+            self.tray_icon = self._create_tray()
+            self.tray_icon.run_detached()
+        except Exception:
+            self.tray_icon = None
 
         if start_minimized:
             self.root.after(50, self.hide_to_tray)
@@ -207,10 +222,11 @@ class ClipSyncGUI:
         )
         self.sync_switch.pack(anchor="w", pady=6)
 
+        startup_label = "Start at Login" if sys.platform == "darwin" else "Start with Windows"
         self.startup_var = ctk.BooleanVar(value=is_startup_enabled())
         self.startup_switch = ctk.CTkSwitch(
             toggles_frame,
-            text="Start with Windows",
+            text=startup_label,
             variable=self.startup_var,
             command=self._toggle_startup,
         )
@@ -540,7 +556,11 @@ class ClipSyncGUI:
             if dest:
                 self.root.after(
                     0,
-                    lambda name=dest.name: _update_ui(1.0, f"100% • Saved to Downloads\\ClipSync\\{name}", True),
+                    lambda name=dest.name: _update_ui(
+                        1.0,
+                        f"100% • Saved to Downloads{os.sep}ClipSync{os.sep}{name}",
+                        True,
+                    ),
                 )
             else:
                 self.root.after(0, lambda: _update_ui(0.0, "Download failed", True))
@@ -567,7 +587,7 @@ class ClipSyncGUI:
     def _toggle_startup(self) -> None:
         enabled = self.startup_var.get()
         if not set_startup_enabled(enabled):
-            messagebox.showwarning("Startup", "Could not update Windows Startup registry setting.")
+            messagebox.showwarning("Startup", "Could not update login startup setting.")
             self.startup_var.set(is_startup_enabled())
 
     def _send_quick_text(self) -> None:
@@ -591,6 +611,8 @@ class ClipSyncGUI:
         try:
             if sys.platform == "win32":
                 os.startfile(path_str)
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", path_str])
             else:
                 subprocess.Popen(["xdg-open", path_str])
         except Exception:
@@ -630,10 +652,11 @@ class ClipSyncGUI:
         if self._closing:
             return
         self._closing = True
-        try:
-            self.tray_icon.stop()
-        except Exception:
-            pass
+        if self.tray_icon is not None:
+            try:
+                self.tray_icon.stop()
+            except Exception:
+                pass
         try:
             self.on_quit()
         finally:

@@ -1,5 +1,6 @@
-# Python / Windows Desktop
+# Python / Desktop
 .venv/
+.venv-mac/
 venv/
 env/
 __pycache__/
@@ -55,3 +56,4 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+/MAC
