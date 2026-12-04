@@ -219,6 +219,39 @@
     }
     .btn-secondary:hover { background: var(--surface-2); }
 
+    /* Apple-inspired product hero artwork */
+    .hero { padding: clamp(24px, 4vw, 52px) 0 32px; }
+    .hero-artwork {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #f4f8ff;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.09);
+      isolation: isolate;
+    }
+    .hero-artwork img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      object-fit: contain;
+    }
+    .hero-cta-centered {
+      justify-content: center;
+      margin: 24px auto 34px;
+    }
+    [data-theme="dark"] .hero-artwork {
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    }
+    @media (max-width: 600px) {
+      .hero-artwork { border-radius: 14px; }
+      .hero-cta-centered { margin: 18px auto 26px; }
+    }
+
     /* Hero Schematic Box */
     .schematic {
       background: var(--surface);
@@ -514,21 +547,19 @@
 
   <header class="hero" id="overview">
     <div class="container">
-      <div class="hero-top">
-        <div class="hero-copy">
-          <div class="eyebrow">
-            <span class="status-dot"></span>
-            <span>Local Wi-Fi Sync • Windows .exe + Android .apk + Web PWA</span>
-          </div>
-          <h1>Shared clipboard between your Windows laptop and phone.</h1>
-          <p class="hero-sub">
-            Copy text, links, screenshots, or files on one device and access them immediately on the other over local Wi-Fi—with no cloud servers or accounts.
-          </p>
-        </div>
-        <div class="hero-cta">
-          <a href="#download" class="btn btn-primary">Download .exe &amp; .apk</a>
-          <a href="https://github.com/KeshavAbhishek/clipSync" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Read Setup Guide</a>
-        </div>
+      <div class="hero-artwork">
+        <img
+          src="assets/clipsync-hero.png"
+          alt="ClipSync — Your clipboard, in sync. Transfer clipboard content between a laptop and phone over local Wi-Fi."
+          width="1536"
+          height="768"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+      <div class="hero-cta hero-cta-centered">
+        <a href="#download" class="btn btn-primary">Download .exe &amp; .apk</a>
+        <a href="https://github.com/KeshavAbhishek/clipSync" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Read Setup Guide</a>
       </div>
 
       <!-- Clean Architectural Schematic SVG -->
