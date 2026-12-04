@@ -29,7 +29,7 @@ source "${VENV_DIR}/bin/activate"
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 
-rm -rf "${LAPTOP_ROOT}/build/ClipSync" "${LAPTOP_ROOT}/dist/ClipSync" "${LAPTOP_ROOT}/dist/ClipSync.app"
+rm -rf "${LAPTOP_ROOT}/build/ClipSync" "${LAPTOP_ROOT}/build/ClipSync.spec" "${LAPTOP_ROOT}/dist/ClipSync" "${LAPTOP_ROOT}/dist/ClipSync.app"
 
 pyinstaller \
   --noconfirm \
@@ -39,10 +39,10 @@ pyinstaller \
   --target-arch "${ARCH}" \
   --name ClipSync \
   --osx-bundle-identifier com.clipsync.app \
-  --specpath "build" \
-  --icon "assets/icon.icns" \
-  --add-data "web:web" \
-  --add-data "assets:assets" \
+  --specpath "${LAPTOP_ROOT}/build" \
+  --icon "${LAPTOP_ROOT}/assets/icon.icns" \
+  --add-data "${LAPTOP_ROOT}/web:web" \
+  --add-data "${LAPTOP_ROOT}/assets:assets" \
   --collect-all customtkinter \
   --hidden-import pystray._darwin \
   --hidden-import AppKit \
@@ -53,7 +53,7 @@ pyinstaller \
   --hidden-import uvicorn.protocols.http.auto \
   --hidden-import uvicorn.protocols.websockets.auto \
   --hidden-import uvicorn.lifespan.on \
-  main.py
+  "${LAPTOP_ROOT}/main.py"
 
 APP_BUNDLE="${LAPTOP_ROOT}/dist/ClipSync.app"
 if [[ ! -d "${APP_BUNDLE}" ]]; then
