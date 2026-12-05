@@ -8,8 +8,19 @@
   <script>
     (function () {
       var saved = null;
-      try { saved = localStorage.getItem("clipsync_theme"); } catch (e) {}
+      var seen = false;
+      var reduced = false;
+      try {
+        saved = localStorage.getItem("clipsync_theme");
+        seen = localStorage.getItem("clipsync_hero_seen") === "1";
+      } catch (e) {}
+      try {
+        reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      } catch (e) {}
       document.documentElement.setAttribute("data-theme", saved || "light");
+      if (seen || reduced) {
+        document.documentElement.classList.add("skip-loader");
+      }
     })();
   </script>
   <style>
@@ -62,10 +73,10 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; overflow-x: hidden; max-width: 100vw; }
+    html { scroll-behavior: smooth; overflow-x: clip; max-width: 100vw; }
     body {
       margin: 0;
-      overflow-x: hidden;
+      overflow-x: clip;
       max-width: 100vw;
       font-family: var(--sans);
       background: var(--bg);
@@ -154,32 +165,45 @@
     .nav-dl:hover { opacity: 0.9; }
 
     /* Hero */
-    .hero { padding: clamp(24px, 4vw, 48px) 0 40px; }
+    .hero { padding: clamp(18px, 3vw, 34px) 0 42px; }
     .hero-artwork {
-      width: 100%;
+      position: relative;
+      width: min(100%, calc(max(320px, 100vh - 250px) * 16 / 9));
       margin: 0 auto;
+      aspect-ratio: 16 / 9;
       overflow: hidden;
       border-radius: 22px;
-      background: #f4f8ff;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #e9f2fe;
+      border: 1px solid rgba(148, 163, 184, 0.22);
       box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
       isolation: isolate;
     }
     [data-theme="dark"] .hero-artwork {
       border-color: rgba(148, 163, 184, 0.22);
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.34);
     }
+    .hero-artwork canvas,
     .hero-artwork img {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
-      height: auto;
-      aspect-ratio: 2 / 1;
+      height: 100%;
       object-fit: contain;
     }
+    .hero-artwork img {
+      z-index: 1;
+      transition: opacity 0.2s ease;
+    }
+    .hero-artwork img.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .hero-artwork canvas { z-index: 2; }
     .hero-summary {
       text-align: center;
       max-width: 840px;
-      margin: 28px auto 0;
+      margin: 24px auto 0;
     }
     .hero-summary h1 {
       margin: 0 0 10px;
@@ -414,6 +438,78 @@
     }
     .qr-actions { display: flex; gap: 10px; justify-content: center; }
 
+    /* Full-Page Preloader (First Visit Only) */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .page-loader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    html.skip-loader .page-loader { display: none; }
+    .loader-emblem {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+    }
+    .loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      animation: clipSpin 0.9s linear infinite;
+    }
+    @keyframes clipSpin {
+      to { transform: rotate(360deg); }
+    }
+    .loader-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .loader-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .loader-track {
+      width: min(260px, 72vw);
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: inherit;
+      transition: width 0.1s linear;
+    }
+    .loader-meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 24px 0 36px;
@@ -439,7 +535,7 @@
     }
     @media (max-width: 600px) {
       .grid-4 { grid-template-columns: 1fr; }
-      .hero-artwork { border-radius: 14px; }
+      .hero-artwork { width: 100%; border-radius: 14px; }
       .nav-inner { gap: 8px; }
       .nav-actions { gap: 6px; }
       .icon-btn { padding: 6px 8px; font-size: 12px; }
@@ -449,6 +545,23 @@
   </style>
 </head>
 <body>
+  <div id="pageLoader" class="page-loader" role="status" aria-live="polite" aria-label="Loading ClipSync">
+    <div class="loader-emblem">
+      <div class="loader-ring"></div>
+      <span class="loader-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="5" width="12" height="16" rx="2"></rect>
+          <path d="M9 5V3h6v2"></path>
+          <path d="M9 12h6"></path>
+          <path d="M9 16h4"></path>
+        </svg>
+      </span>
+    </div>
+    <div class="loader-title">ClipSync</div>
+    <div class="loader-track"><div id="loaderFill" class="loader-fill"></div></div>
+    <div id="loaderMeta" class="loader-meta">Loading preview... 0%</div>
+  </div>
+
   <nav>
     <div class="container nav-inner">
       <a href="#" class="brand">
@@ -484,13 +597,21 @@
     <div class="container">
       <div class="hero-artwork">
         <img
-          src="assets/clipsync-hero.png"
+          id="heroPoster"
+          src="assets/clips/ezgif-frame-238.jpg"
           alt="ClipSync — Your clipboard, in sync between laptop and phone over local Wi-Fi."
-          width="1536"
-          height="768"
+          width="1920"
+          height="1080"
           fetchpriority="high"
           decoding="async"
         />
+        <canvas
+          id="heroCanvas"
+          width="1920"
+          height="1080"
+          role="img"
+          aria-label="ClipSync animated reveal from clipboard icon to laptop and phone sync"
+        ></canvas>
       </div>
       <div class="hero-summary">
         <h1>Share clipboards &amp; files over your own Wi-Fi</h1>
@@ -921,6 +1042,148 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      // One-time preloaded 238-frame hero playback for first-time visitors
+      const FRAME_COUNT = 238;
+      const FPS = 36;
+      const FRAME_MS = 1000 / FPS;
+      const SEEN_KEY = "clipsync_hero_seen";
+      const heroCanvas = document.getElementById("heroCanvas");
+      const heroPoster = document.getElementById("heroPoster");
+      const pageLoader = document.getElementById("pageLoader");
+      const loaderFill = document.getElementById("loaderFill");
+      const loaderMeta = document.getElementById("loaderMeta");
+
+      function dismissLoader() {
+        if (pageLoader) pageLoader.classList.add("done");
+        document.body.style.overflow = "";
+      }
+
+      if (heroCanvas && heroCanvas.getContext) {
+        const ctx = heroCanvas.getContext("2d");
+        const frames = new Array(FRAME_COUNT);
+        const loaded = new Uint8Array(FRAME_COUNT);
+        const skipIntro = document.documentElement.classList.contains("skip-loader");
+
+        let currentIdx = skipIntro ? FRAME_COUNT - 1 : 0;
+        let lastDrawn = -1;
+        let accumMs = 0;
+        let lastTs = 0;
+        let finished = skipIntro;
+
+        function frameSrc(idx) {
+          return `./assets/clips/ezgif-frame-${String(idx + 1).padStart(3, "0")}.jpg`;
+        }
+
+        function findNearestLoaded(idx) {
+          if (loaded[idx]) return idx;
+          for (let d = 1; d < FRAME_COUNT; d++) {
+            if (idx - d >= 0 && loaded[idx - d]) return idx - d;
+            if (idx + d < FRAME_COUNT && loaded[idx + d]) return idx + d;
+          }
+          return -1;
+        }
+
+        function drawFrame(idx) {
+          const bestIdx = findNearestLoaded(idx);
+          if (bestIdx < 0 || bestIdx === lastDrawn) return false;
+          const img = frames[bestIdx];
+          if (!img) return false;
+          ctx.drawImage(img, 0, 0, heroCanvas.width, heroCanvas.height);
+          lastDrawn = bestIdx;
+          if (heroPoster && !heroPoster.classList.contains("hidden")) {
+            heroPoster.classList.add("hidden");
+          }
+          return true;
+        }
+
+        function markSeen() {
+          try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {}
+        }
+
+        function loadFrame(idx, onSettled) {
+          const img = new Image();
+          frames[idx] = img;
+          img.decoding = "async";
+          img.onload = () => {
+            loaded[idx] = 1;
+            if (onSettled) onSettled(idx);
+          };
+          img.onerror = () => {
+            if (onSettled) onSettled(idx);
+          };
+          img.src = frameSrc(idx);
+        }
+
+        function animateOnce(ts) {
+          if (finished) return;
+          requestAnimationFrame(animateOnce);
+          if (document.hidden) {
+            lastTs = 0;
+            return;
+          }
+          if (!lastTs) {
+            lastTs = ts;
+            drawFrame(currentIdx);
+            return;
+          }
+          const dt = Math.min(100, ts - lastTs);
+          lastTs = ts;
+          accumMs += dt;
+
+          while (accumMs >= FRAME_MS) {
+            accumMs -= FRAME_MS;
+            if (currentIdx >= FRAME_COUNT - 1) {
+              drawFrame(FRAME_COUNT - 1);
+              finished = true;
+              markSeen();
+              return;
+            }
+            currentIdx++;
+            drawFrame(currentIdx);
+          }
+        }
+
+        if (skipIntro) {
+          dismissLoader();
+          loadFrame(FRAME_COUNT - 1, () => drawFrame(FRAME_COUNT - 1));
+        } else {
+          document.body.style.overflow = "hidden";
+          let nextToLoad = 0;
+          let settled = 0;
+          const CONCURRENCY = 12;
+
+          function onFrameSettled() {
+            settled++;
+            const pct = Math.round((settled / FRAME_COUNT) * 100);
+            if (loaderFill) loaderFill.style.width = `${pct}%`;
+            if (loaderMeta) loaderMeta.textContent = `Loading preview... ${pct}%`;
+
+            if (settled === FRAME_COUNT) {
+              drawFrame(0);
+              dismissLoader();
+              setTimeout(() => {
+                requestAnimationFrame(animateOnce);
+              }, 150);
+              return;
+            }
+            if (nextToLoad < FRAME_COUNT) {
+              const idx = nextToLoad++;
+              loadFrame(idx, onFrameSettled);
+            }
+          }
+
+          for (let w = 0; w < CONCURRENCY && nextToLoad < FRAME_COUNT; w++) {
+            loadFrame(nextToLoad++, onFrameSettled);
+          }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && !finished) lastTs = 0;
+        });
+      } else {
+        dismissLoader();
+      }
+
       const apkBtn = document.getElementById("apkDownloadBtn");
       const exeBtn = document.getElementById("exeDownloadBtn");
       const dmgBtn = document.getElementById("dmgDownloadBtn");
