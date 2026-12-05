@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.config import AppConfig
 from app.server import ConnectionManager, create_fastapi_app
 from app.store import ClipboardStore
-from app.win_clipboard import sha256_pil_image
+from app.clipboard_base import sha256_pil_image
 
 
 class DummyClipboard:
