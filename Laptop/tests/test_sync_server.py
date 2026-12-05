@@ -32,7 +32,9 @@ class DummyClipboard:
         return True
 
 
-def make_test_client(tmp_path: Path) -> tuple[TestClient, AppConfig, ClipboardStore, DummyClipboard]:
+def make_test_client(
+    tmp_path: Path, manager: ConnectionManager | None = None
+) -> tuple[TestClient, AppConfig, ClipboardStore, DummyClipboard]:
     cfg = AppConfig(
         port=8799,
         pin="123456",
@@ -42,7 +44,7 @@ def make_test_client(tmp_path: Path) -> tuple[TestClient, AppConfig, ClipboardSt
     )
     clip = DummyClipboard()
     store = ClipboardStore(config=cfg, clipboard=clip)  # type: ignore[arg-type]
-    manager = ConnectionManager()
+    manager = manager or ConnectionManager()
     app = create_fastapi_app(config=cfg, store=store, manager=manager)
     return TestClient(app), cfg, store, clip
 
@@ -61,6 +63,37 @@ def test_health_and_pairing(tmp_path: Path):
         good = client.post("/api/pair", json={"pin": cfg.pin, "device_name": "Phone"})
         assert good.status_code == 200
         assert good.json()["token"] == cfg.token
+
+
+def test_nearby_pair_requires_pc_approval_and_is_single_use(tmp_path: Path):
+    manager = ConnectionManager()
+    client, cfg, _, _ = make_test_client(tmp_path, manager)
+    with client:
+        assert client.post("/api/nearby-pair", headers={"Origin": "https://example.com"}).status_code == 403
+        start = client.post("/api/nearby-pair")
+        assert start.status_code == 200
+        assert "token" not in start.json()
+        key = start.json()["key"]
+        headers = {"Authorization": f"Bearer {key}"}
+        assert client.post("/api/nearby-pair").status_code == 409
+        assert client.post("/api/nearby-pair/claim", headers=headers).status_code == 202
+
+        pending = manager.nearby_pairing.pending()
+        assert pending and pending.code == start.json()["code"]
+        manager.nearby_pairing.decide(pending, True)
+        assert manager.nearby_pairing.claim(key, "different-device") is None
+
+        claim = client.post("/api/nearby-pair/claim", headers=headers)
+        assert claim.status_code == 200
+        assert claim.json()["token"] == cfg.token
+        assert client.post("/api/nearby-pair/claim", headers=headers).status_code == 404
+
+        second = client.post("/api/nearby-pair").json()
+        pending = manager.nearby_pairing.pending()
+        assert pending
+        manager.nearby_pairing.decide(pending, False)
+        headers = {"Authorization": f"Bearer {second['key']}"}
+        assert client.post("/api/nearby-pair/claim", headers=headers).status_code == 404
 
 
 def test_text_push_and_auth(tmp_path: Path):

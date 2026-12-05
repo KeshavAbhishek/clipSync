@@ -72,6 +72,7 @@ class ClipSyncForegroundService : Service() {
 
     private var webSocket: WebSocket? = null
     private var shouldRun = false
+    private var connectionAttempt = 0
     private var baseUrl = ""
     private var token = ""
     private var pcName = "PC"
@@ -152,6 +153,7 @@ class ClipSyncForegroundService : Service() {
 
     private fun stopSelfCleanly() {
         shouldRun = false
+        connectionAttempt++
         isRunning = false
         mainHandler.removeCallbacks(reconnectRunnable)
         try {
@@ -172,11 +174,32 @@ class ClipSyncForegroundService : Service() {
         if (!shouldRun || baseUrl.isBlank() || token.isBlank()) return
 
         mainHandler.removeCallbacks(reconnectRunnable)
-        try {
-            webSocket?.cancel()
-        } catch (_: Exception) {
-        }
+        val attempt = ++connectionAttempt
+        webSocket?.cancel()
+        webSocket = null
+        val pairingToken = token
+        Thread {
+            val discovered = ClipSyncDiscovery.find(this, pairingToken)
+            mainHandler.post {
+                if (shouldRun && connectionAttempt == attempt) {
+                    if (discovered != null) baseUrl = discovered
+                    openWebSocket(attempt)
+                }
+            }
+        }.start()
+    }
 
+    private fun reconnect(attempt: Int) {
+        mainHandler.post {
+            if (shouldRun && connectionAttempt == attempt) {
+                updateNotification("Waiting for $pcName on Wi-Fi...")
+                mainHandler.removeCallbacks(reconnectRunnable)
+                mainHandler.postDelayed(reconnectRunnable, 3000)
+            }
+        }
+    }
+
+    private fun openWebSocket(attempt: Int) {
         val wsBase = baseUrl
             .trimEnd('/')
             .replaceFirst(Regex("^http://", RegexOption.IGNORE_CASE), "ws://")
@@ -196,27 +219,15 @@ class ClipSyncForegroundService : Service() {
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                if (code == 4401) {
-                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                        .edit()
-                        .putBoolean(KEY_ENABLED, false)
-                        .apply()
-                    mainHandler.post { stopSelfCleanly() }
-                }
+                webSocket.close(1000, null)
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                if (shouldRun && code != 4401) {
-                    updateNotification("Reconnecting to $pcName...")
-                    mainHandler.postDelayed(reconnectRunnable, 3000)
-                }
+                reconnect(attempt)
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (shouldRun) {
-                    updateNotification("Waiting for $pcName on Wi-Fi...")
-                    mainHandler.postDelayed(reconnectRunnable, 3000)
-                }
+                reconnect(attempt)
             }
         })
     }
@@ -368,6 +379,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
@@ -377,6 +389,24 @@ class ClipSyncBackgroundModule(
 ) : ReactContextBaseJavaModule(reactContext) {
 
     override fun getName(): String = "ClipSyncBackground"
+
+    @ReactMethod
+    fun discover(token: String, promise: Promise) {
+        Thread {
+            promise.resolve(ClipSyncDiscovery.find(reactApplicationContext, token))
+        }.start()
+    }
+
+    @ReactMethod
+    fun nearbyPcs(promise: Promise) {
+        Thread {
+            val urls = Arguments.createArray()
+            for (url in ClipSyncDiscovery.nearby(reactApplicationContext)) {
+                urls.pushString(url)
+            }
+            promise.resolve(urls)
+        }.start()
+    }
 
     @ReactMethod
     fun startService(
@@ -463,6 +493,7 @@ module.exports = function withBackgroundSync(config) {
     ensurePermission(manifest, "android.permission.FOREGROUND_SERVICE_DATA_SYNC");
     ensurePermission(manifest, "android.permission.POST_NOTIFICATIONS");
     ensurePermission(manifest, "android.permission.WAKE_LOCK");
+    ensurePermission(manifest, "android.permission.ACCESS_NETWORK_STATE");
 
     const app = manifest.application?.[0];
     if (app) {
@@ -520,6 +551,12 @@ module.exports = function withBackgroundSync(config) {
       fs.mkdirSync(xmlDir, { recursive: true });
 
       fs.writeFileSync(path.join(xmlDir, "clipsync_file_paths.xml"), FILE_PATHS_XML, "utf8");
+      const discovery = fs.readFileSync(path.join(__dirname, "ClipSyncDiscovery.kt"), "utf8");
+      fs.writeFileSync(
+        path.join(pkgPath, "ClipSyncDiscovery.kt"),
+        discovery.replace("package com.clipsync.mobile", `package ${pkg}`),
+        "utf8"
+      );
       fs.writeFileSync(
         path.join(pkgPath, "ClipSyncForegroundService.kt"),
         buildForegroundServiceKt(pkg),

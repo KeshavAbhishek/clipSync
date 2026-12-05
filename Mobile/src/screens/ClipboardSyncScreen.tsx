@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AppState,
@@ -30,6 +30,7 @@ import {
 } from "../services/syncApi";
 import {
   isBackgroundSyncSupported,
+  discoverPairedPc,
   startBackgroundSync,
   stopBackgroundSync,
 } from "../services/backgroundSync";
@@ -62,7 +63,9 @@ function imageSignature(rawBase64: string): string {
   return `${rawBase64.length}:${rawBase64.slice(0, 48)}:${rawBase64.slice(-48)}`;
 }
 
-export default function SyncScreen({ config, onUnpair }: Props) {
+export default function SyncScreen({ config: pairing, onUnpair }: Props) {
+  const [baseUrl, setBaseUrl] = useState(pairing.baseUrl);
+  const config = useMemo(() => ({ ...pairing, baseUrl }), [pairing, baseUrl]);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === "android" ? StatusBar.currentHeight || 24 : 0);
   const bottomInset = Math.max(insets.bottom, 16);
@@ -94,6 +97,7 @@ export default function SyncScreen({ config, onUnpair }: Props) {
   const isSyncingPhoneRef = useRef<boolean>(false);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unmountedRef = useRef(false);
+  const pendingConnectionRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     autoCopyRef.current = autoCopyFromPc;
@@ -107,11 +111,11 @@ export default function SyncScreen({ config, onUnpair }: Props) {
     bgSyncRef.current = bgSyncEnabled;
     if (!isBackgroundSyncSupported()) return;
     if (bgSyncEnabled) {
-      void startBackgroundSync(config, DEVICE_LABEL);
+      void startBackgroundSync(pairing, DEVICE_LABEL).catch(() => setBgSyncEnabled(false));
     } else {
       void stopBackgroundSync();
     }
-  }, [bgSyncEnabled, config]);
+  }, [bgSyncEnabled, pairing]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -221,8 +225,17 @@ export default function SyncScreen({ config, onUnpair }: Props) {
     [config, showToast]
   );
 
-  const connect = useCallback(() => {
-    if (unmountedRef.current) return;
+  const connect = useCallback(async () => {
+    if (unmountedRef.current || pendingConnectionRef.current || wsRef.current) return;
+    const attempt = new AbortController();
+    pendingConnectionRef.current = attempt;
+    const discovered = await discoverPairedPc(config.token).catch(() => null);
+    if (attempt.signal.aborted) return;
+    pendingConnectionRef.current = null;
+    if (discovered && discovered !== config.baseUrl) {
+      setBaseUrl(discovered);
+      return;
+    }
     const url = buildWebSocketUrl(config);
     const ws = new WebSocket(url);
     wsRef.current = ws;
@@ -255,8 +268,10 @@ export default function SyncScreen({ config, onUnpair }: Props) {
     };
 
     ws.onclose = (ev) => {
+      if (wsRef.current !== ws) return;
+      wsRef.current = null;
       setConnected(false);
-      if (ev.code === 4401) {
+      if (ev.code === 4401 && !isBackgroundSyncSupported()) {
         Alert.alert("Session Expired", "Please scan the new QR code or enter the PIN.");
         onUnpair();
         return;
@@ -273,7 +288,11 @@ export default function SyncScreen({ config, onUnpair }: Props) {
     return () => {
       unmountedRef.current = true;
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      wsRef.current?.close();
+      pendingConnectionRef.current?.abort();
+      pendingConnectionRef.current = null;
+      const socket = wsRef.current;
+      wsRef.current = null;
+      socket?.close();
     };
   }, [connect]);
 
@@ -305,6 +324,10 @@ export default function SyncScreen({ config, onUnpair }: Props) {
   useEffect(() => {
     const sub = AppState.addEventListener("change", async (nextState) => {
       if (nextState !== "active") return;
+      if (wsRef.current?.readyState !== WebSocket.OPEN) {
+        void connect();
+        return;
+      }
 
       const hadSessionItem = Boolean(lastAutoCopiedIdRef.current || lastPhoneClipRef.current || lastPhoneImageSigRef.current);
       if (autoSendRef.current && hadSessionItem) {
@@ -328,9 +351,6 @@ export default function SyncScreen({ config, onUnpair }: Props) {
         // Ignore transient network errors
       }
 
-      if (wsRef.current?.readyState !== WebSocket.OPEN) {
-        connect();
-      }
     });
     return () => sub.remove();
   }, [config.baseUrl, config.token, connect, copyIncomingToPhoneClipboard, syncPhoneClipboardToPc]);

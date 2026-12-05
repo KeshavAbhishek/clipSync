@@ -15,11 +15,50 @@ export function parsePairingUrl(rawUrl: string): { baseUrl: string; token: strin
   }
 }
 
-export async function verifyHealth(baseUrl: string): Promise<{ ok: boolean; device_name?: string }> {
+export async function verifyHealth(
+  baseUrl: string,
+  signal?: AbortSignal
+): Promise<{ ok: boolean; device_name?: string }> {
   const clean = baseUrl.replace(/\/+$/, "");
-  const res = await fetch(`${clean}/api/health`);
+  const res = await fetch(`${clean}/api/health`, { signal });
   if (!res.ok) throw new Error(`Server returned ${res.status}`);
   return res.json();
+}
+
+export async function nearbyPair(
+  baseUrl: string,
+  showCode: (code: string, pcName: string) => void
+): Promise<PairingConfig> {
+  const post = async (suffix: string, key?: string) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    try {
+      return await fetch(`${baseUrl}/api/nearby-pair${suffix}`, {
+        method: "POST",
+        headers: key ? { Authorization: `Bearer ${key}` } : undefined,
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+  const start = await post("");
+  if (!start.ok) {
+    const data = await start.json().catch(() => ({}));
+    throw new Error(data.detail || "Could not request approval.");
+  }
+  const { key, code, device_name } = await start.json();
+  showCode(code, device_name);
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const response = await post("/claim", key);
+    if (response.status === 202) continue;
+    if (!response.ok) throw new Error("The join request expired or was declined.");
+    const data = await response.json();
+    return { baseUrl, token: data.token, pcName: data.device_name || "PC" };
+  }
+  throw new Error("The join request expired. Tap Join nearby PC to try again.");
 }
 
 export async function pairWithPin(baseUrl: string, pin: string): Promise<PairingConfig> {

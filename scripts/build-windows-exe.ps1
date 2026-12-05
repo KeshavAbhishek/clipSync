@@ -14,9 +14,9 @@ if (-not (Test-Path $PyInstaller)) {
     --windowed `
     --name ClipSync `
     --specpath "build" `
-    --icon "assets\icon.ico" `
-    --add-data "web;web" `
-    --add-data "assets;assets" `
+    --icon "$LaptopRoot\assets\icon.ico" `
+    --add-data "$LaptopRoot\web;web" `
+    --add-data "$LaptopRoot\assets;assets" `
     --collect-all customtkinter `
     --hidden-import pystray._win32 `
     --hidden-import uvicorn.logging `

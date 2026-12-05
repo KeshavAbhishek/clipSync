@@ -24,10 +24,24 @@ if (-not $env:GRADLE_OPTS) {
     $env:GRADLE_OPTS = "$($env:GRADLE_OPTS) -Djava.net.preferIPv4Stack=true"
 }
 
-if (-not (Test-Path ".\android")) {
-    Write-Host "Generating native android/ project via expo prebuild..."
-    & .\node_modules\.bin\expo.cmd prebuild --platform android
-    if ($LASTEXITCODE -ne 0) { throw "expo prebuild failed." }
+if (Test-Path ".\android\gradlew.bat") {
+    Write-Host "Applying Expo config plugins to the existing Android project..."
+    @'
+const { getConfig } = require('@expo/config');
+const { compileModsAsync } = require('@expo/config-plugins');
+const { getPrebuildConfigAsync } = require('@expo/prebuild-config');
+const projectRoot = process.cwd();
+const platforms = ['android'];
+const packageName = getConfig(projectRoot).exp.android.package;
+getPrebuildConfigAsync(projectRoot, { platforms, packageName })
+  .then(({ exp }) => compileModsAsync(exp, { projectRoot, platforms }))
+  .catch((error) => { console.error(error); process.exitCode = 1; });
+'@ | & node
+    if ($LASTEXITCODE -ne 0) { throw "Expo config plugins failed." }
+} else {
+    Write-Host "Generating native Android project via Expo prebuild..."
+    & .\node_modules\.bin\expo.cmd prebuild --platform android --no-install
+    if ($LASTEXITCODE -ne 0) { throw "Expo prebuild failed." }
 }
 
 $gradleDistDir = Join-Path $MobileRoot ".gradle-dist"

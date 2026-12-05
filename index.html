@@ -628,7 +628,7 @@
     <div class="container">
       <div class="section-head">
         <h2>Set Up &amp; Start Syncing in 3 Steps</h2>
-        <p>Install once on your computer and phone, pair over Wi-Fi, and copy naturally.</p>
+        <p>Connect both devices to the same Wi-Fi and pair once. ClipSync for Android automatically reconnects to your Windows PC.</p>
       </div>
 
       <div class="grid-3">
@@ -657,9 +657,9 @@
 
         <article class="card">
           <span class="step-label">Step 2</span>
-          <h3>Scan QR or Enter PIN</h3>
+          <h3>Pair Your Phone Once</h3>
           <div class="svg-frame">
-            <svg viewBox="0 0 320 118" role="img" aria-label="Pair phone by scanning QR code or typing 6-digit PIN">
+            <svg viewBox="0 0 320 118" role="img" aria-label="Pair by joining a nearby PC, scanning the QR code, or entering the address and PIN">
               <rect x="16" y="16" width="128" height="86" rx="10" class="s-card" />
               <rect x="28" y="28" width="46" height="46" rx="6" fill="#ffffff" stroke="#cbd5e1" />
               <rect x="34" y="34" width="12" height="12" rx="2" fill="#0f172a" />
@@ -673,13 +673,13 @@
               <line x1="152" y1="59" x2="184" y2="59" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3" />
 
               <rect x="192" y="16" width="112" height="86" rx="10" class="s-card" />
-              <text x="248" y="43" text-anchor="middle" class="s-accent" font-size="10" font-weight="700">Scan QR Code</text>
-              <text x="248" y="61" text-anchor="middle" class="s-sub" font-size="8.5">or type IP + PIN</text>
+              <text x="248" y="43" text-anchor="middle" class="s-accent" font-size="10" font-weight="700">Join nearby PC</text>
+              <text x="248" y="61" text-anchor="middle" class="s-sub" font-size="8.5">or use QR or PIN</text>
               <rect x="216" y="72" width="64" height="18" rx="5" fill="#059669" />
               <text x="248" y="84" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">Connected</text>
             </svg>
           </div>
-          <p>Scan the QR code shown inside the desktop app with your phone, or type the IP address and 6-digit PIN once to link your devices.</p>
+          <p>On Android, tap <strong>Join nearby PC</strong>. On Windows, click <strong>Approve nearby phone</strong>, check that the codes match, and approve. You can also scan the desktop QR code or enter the PC address and 6-digit PIN.</p>
         </article>
 
         <article class="card">
@@ -716,11 +716,11 @@
         </div>
 
         <div class="card">
-          <h3>Helpful Tips</h3>
+          <h3>Startup &amp; Reconnection</h3>
           <ul class="spec-list">
-            <li><strong>Background Sync (Android):</strong> Allow notification permission when prompted so copies from your laptop still sync while the app is minimized.</li>
-            <li><strong>Firewall Prompt (Windows):</strong> Allow access on <strong>Private networks</strong> if Windows asks on first run so your phone can reach the app.</li>
-            <li><strong>First Launch (Mac):</strong> Drag <strong>ClipSync.app</strong> into Applications, then right-click &rarr; <strong>Open</strong> the first time you launch it.</li>
+            <li>After the first launch, ClipSync starts in the system tray when you sign in to Windows. Use <strong>Start with Windows</strong> in ClipSync to change this.</li>
+            <li>After pairing, Android reconnects when both devices are back on the same Wi-Fi, even if the PC’s local IP address changes. Keep <strong>Background sync</strong> enabled to reconnect while the app is minimized.</li>
+            <li>If Windows Firewall prompts, allow access on <strong>Private networks</strong> so your phone can reach the PC.</li>
           </ul>
         </div>
       </div>
@@ -740,8 +740,8 @@
             <span class="meta-tag">Windows 10 / 11</span>
             <h3>Windows</h3>
             <ul class="spec-list">
-              <li>Double-click <strong>ClipSync.exe</strong> to start—no extra install needed.</li>
-              <li>Closing the window keeps sync active in the System Tray.</li>
+              <li>Save <strong>ClipSync.exe</strong> in a permanent folder and run it once.</li>
+              <li>ClipSync then opens in the system tray when you sign in to Windows.</li>
             </ul>
           </div>
           <a id="exeDownloadBtn" href="./releases/pc/ClipSync.exe" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.exe</a>
@@ -765,7 +765,7 @@
             <h3>Android</h3>
             <ul class="spec-list">
               <li>Install <strong>ClipSync.apk</strong> and allow notifications for background sync.</li>
-              <li>Pair in seconds using the desktop QR code or PIN.</li>
+              <li>Tap <strong>Join nearby PC</strong> to pair with Windows without typing, or use the desktop QR code or PIN.</li>
             </ul>
           </div>
           <a id="apkDownloadBtn" href="./releases/mobile/ClipSync.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download ClipSync.apk</a>

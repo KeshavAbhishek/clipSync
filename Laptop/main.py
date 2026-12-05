@@ -8,7 +8,8 @@ import traceback
 from tkinter import messagebox
 
 from app.clipboard_factory import create_clipboard
-from app.config import AppConfig, get_app_data_dir, get_lan_ip
+from app.config import AppConfig, get_app_data_dir, get_lan_ip, is_startup_enabled, set_startup_enabled
+from app.discovery import DiscoveryResponder
 from app.gui import ClipSyncGUI
 from app.server import ConnectionManager, SyncServerThread, build_pairing_url, create_fastapi_app
 from app.store import ClipboardStore
@@ -62,6 +63,8 @@ def main() -> int:
 
     mutex = acquire_single_instance_mutex()
     if mutex is None:
+        if args.minimized:
+            return 0
         location = "menu bar" if sys.platform == "darwin" else "system tray (bottom-right taskbar)"
         messagebox.showinfo(
             "ClipSync Already Running",
@@ -70,6 +73,10 @@ def main() -> int:
         return 0
 
     config = AppConfig.load()
+    if sys.platform == "win32" and getattr(sys, "frozen", False) and not config.windows_startup_configured:
+        if is_startup_enabled() or set_startup_enabled(True):
+            config.windows_startup_configured = True
+            config.save()
     if args.port:
         config.port = args.port
 
@@ -90,11 +97,14 @@ def main() -> int:
     watcher = ClipboardWatcher(clipboard=clipboard, store=store, device_name=config.device_name)
 
     server.start()
+    discovery = DiscoveryResponder(config)
+    discovery.start()
     watcher.start()
 
     print(f"ClipSync running at {build_pairing_url(config, get_lan_ip())}")
 
     def shutdown() -> None:
+        discovery.stop()
         watcher.stop()
         server.stop()
 

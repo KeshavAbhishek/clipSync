@@ -9,7 +9,7 @@
 Download the latest **`ClipSync.exe`** (Windows) and **`ClipSync.apk`** (Android) from the **[Releases](../../releases)** page.
 
 ### 1. Laptop Setup (Windows)
-1. Download and double-click **`ClipSync.exe`**.
+1. Save **`ClipSync.exe`** in a permanent folder and double-click it. On first launch, ClipSync registers itself to start in the tray when you sign in to Windows. You can turn this off with **Start with Windows** in ClipSync.
 2. If **Windows Defender Firewall** prompts on first launch, click **Allow** for **Private networks** so your phone on the same Wi-Fi can connect.
 3. ClipSync opens with a **QR code**, **LAN address**, and **6-digit PIN**, and keeps running silently in the **Windows System Tray** when minimized/closed.
 
@@ -18,6 +18,10 @@ Download the latest **`ClipSync.exe`** (Windows) and **`ClipSync.apk`** (Android
 2. Make sure your phone and laptop are on the **same Wi-Fi network**.
 3. Open **ClipSync** → tap **Scan QR Code on PC** (or enter the IP & 6-digit PIN manually).
 4. Allow notifications when prompted so the background sync service stays active.
+
+For setup without typing, tap **Join nearby PC** in the Android app, then click **Approve nearby phone** in ClipSync on Windows. Check that the codes shown on both devices match and approve on the PC.
+
+Pair once. When both devices return to the same Wi-Fi, the Android app reconnects to the paired PC automatically, even if its local IP address changes. Keep the Android background sync service enabled for reconnection while the app is in the background. If Android stops the service, reopen ClipSync to resume.
 
 > **Using an iPhone or don't want to install an APK?** Simply scan the PC's QR code with your phone's default Camera app to open the built-in **Web/PWA Companion** directly in Safari or Chrome.
 

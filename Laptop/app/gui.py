@@ -209,6 +209,10 @@ class ClipSyncGUI:
             command=self._rotate_credentials,
         ).pack(side="right")
 
+        ctk.CTkButton(sidebar, text="Approve nearby phone", command=self._approve_nearby_phone).pack(
+            fill="x", padx=16, pady=4
+        )
+
         # Toggles
         toggles_frame = ctk.CTkFrame(sidebar, fg_color="transparent")
         toggles_frame.pack(fill="x", padx=16, pady=(14, 6))
@@ -576,6 +580,7 @@ class ClipSyncGUI:
             "Reset Pairing PIN & Token",
             "Existing paired phones will need to scan the new QR code or enter the new PIN. Continue?",
         ):
+            self.manager.nearby_pairing.clear()
             self.config.rotate_credentials()
             self._refresh_pairing_card()
 
@@ -584,11 +589,29 @@ class ClipSyncGUI:
         self.store.set_paused(paused)
         self._on_clients_changed(self.manager.connected_devices())
 
+    def _approve_nearby_phone(self) -> None:
+        pairing = self.manager.nearby_pairing
+        request = pairing.pending()
+        if not request:
+            messagebox.showinfo("Nearby pairing", "Tap Join nearby PC on your Android phone first.", parent=self.root)
+            return
+        approved = messagebox.askyesno(
+            "Approve nearby phone",
+            f"Does your ClipSync phone screen show {request.code}?\n\n"
+            "Approve only if the code matches and you requested this connection.",
+            default=messagebox.NO,
+            parent=self.root,
+        )
+        pairing.decide(request, approved)
+
     def _toggle_startup(self) -> None:
         enabled = self.startup_var.get()
         if not set_startup_enabled(enabled):
             messagebox.showwarning("Startup", "Could not update login startup setting.")
             self.startup_var.set(is_startup_enabled())
+        elif sys.platform == "win32":
+            self.config.windows_startup_configured = True
+            self.config.save()
 
     def _send_quick_text(self) -> None:
         txt = self.quick_entry.get().strip()

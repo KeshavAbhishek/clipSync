@@ -19,6 +19,7 @@ from fastapi import (
     Header,
     HTTPException,
     Query,
+    Request,
     UploadFile,
     WebSocket,
     WebSocketDisconnect,
@@ -29,6 +30,7 @@ from PIL import Image
 
 from .config import AppConfig, MAX_FILE_SIZE_BYTES, get_lan_ip, resource_path
 from .models import PairRequest, TextPushRequest
+from .nearby_pairing import NearbyPairing
 from .store import ClipboardStore
 
 
@@ -40,6 +42,7 @@ class ConnectionManager:
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self._lock = threading.Lock()
         self.on_count_change: Optional[Callable[[list[str]], None]] = None
+        self.nearby_pairing = NearbyPairing()
 
     def set_loop(self, loop: asyncio.AbstractEventLoop) -> None:
         self.loop = loop
@@ -156,6 +159,30 @@ def create_fastapi_app(
             "device_name": config.device_name,
             "port": config.port,
         }
+
+    @app.post("/api/nearby-pair")
+    def request_nearby_pair(request: Request):
+        if request.headers.get("origin"):
+            raise HTTPException(status_code=403)
+        pending = manager.nearby_pairing.start(request.client.host if request.client else "")
+        if not pending:
+            raise HTTPException(status_code=409, detail="The PC already has a join request. Try again shortly.")
+        return {"key": pending.key, "code": pending.code, "device_name": config.device_name}
+
+    @app.post("/api/nearby-pair/claim")
+    def claim_nearby_pair(
+        request: Request,
+        authorization: str = Header(pattern=r"^Bearer [A-Za-z0-9_-]{32}$"),
+    ):
+        token = config.token
+        approved = manager.nearby_pairing.claim(
+            authorization.removeprefix("Bearer "), request.client.host if request.client else ""
+        )
+        if approved is None:
+            raise HTTPException(status_code=404, detail="The join request expired or was declined.")
+        if not approved:
+            return JSONResponse(status_code=202, content={"pending": True})
+        return {"token": token, "device_name": config.device_name}
 
     @app.get("/api/items")
     def list_items(_token: str = Depends(verify_token)):

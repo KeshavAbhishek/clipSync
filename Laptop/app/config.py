@@ -115,6 +115,7 @@ class AppConfig:
     downloads_dir: str = ""
     history_limit: int = HISTORY_LIMIT
     auto_sync_clipboard: bool = True
+    windows_startup_configured: bool = False
 
     def __post_init__(self) -> None:
         if not self.pin:
@@ -152,6 +153,7 @@ class AppConfig:
                     downloads_dir=str(raw.get("downloads_dir", "")),
                     history_limit=int(raw.get("history_limit", HISTORY_LIMIT)),
                     auto_sync_clipboard=bool(raw.get("auto_sync_clipboard", True)),
+                    windows_startup_configured=bool(raw.get("windows_startup_configured", False)),
                 )
                 cfg.save(path)
                 return cfg

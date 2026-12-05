@@ -14,7 +14,8 @@ import {
 } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { pairWithPin, parsePairingUrl, verifyHealth } from "../services/syncApi";
+import { findNearbyPcs, supportsNearbyPairing } from "../services/backgroundSync";
+import { nearbyPair, pairWithPin, parsePairingUrl, verifyHealth } from "../services/syncApi";
 import { PairingConfig } from "../types/clipboard";
 
 interface Props {
@@ -29,6 +30,53 @@ export default function PairScreen({ onPaired }: Props) {
   const [hostInput, setHostInput] = useState("http://192.168.1.100:8765");
   const [pinInput, setPinInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [nearby, setNearby] = useState<{ url: string; name: string }[]>([]);
+  const [approval, setApproval] = useState<{ code: string; pcName: string } | null>(null);
+
+  const joinNearby = async (url: string) => {
+    setLoading(true);
+    setNearby([]);
+    try {
+      const cfg = await nearbyPair(url, (code, pcName) => setApproval({ code, pcName }));
+      await onPaired(cfg);
+    } catch (err) {
+      Alert.alert("Could not join", err instanceof Error ? err.message : String(err));
+    } finally {
+      setApproval(null);
+      setLoading(false);
+    }
+  };
+
+  const handleFindNearby = async () => {
+    setLoading(true);
+    setNearby([]);
+    try {
+      const urls = await findNearbyPcs();
+      const results = await Promise.allSettled(urls.map(async (url) => {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 1800);
+        try {
+          const health = await verifyHealth(url, controller.signal);
+          if (!health.ok) throw new Error("PC unavailable");
+          return { url, name: health.device_name || "ClipSync PC" };
+        } finally {
+          clearTimeout(timeout);
+        }
+      }));
+      const pcs = results.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
+      if (pcs.length === 1) {
+        await joinNearby(pcs[0].url);
+      } else if (pcs.length > 1) {
+        setNearby(pcs);
+      } else {
+        Alert.alert("No nearby PC found", "Open the updated ClipSync on your PC and connect both devices to the same Wi-Fi.");
+      }
+    } catch {
+      Alert.alert("Could not find nearby PCs", "Check Wi-Fi and try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleOpenScanner = async () => {
     if (!permission?.granted) {
@@ -123,6 +171,28 @@ export default function PairScreen({ onPaired }: Props) {
           Sync copied text, screenshots, and files between your phone and PC on the same Wi-Fi.
         </Text>
 
+        {supportsNearbyPairing && (
+          <View style={styles.nearby}>
+            <TouchableOpacity style={styles.primaryBtn} onPress={handleFindNearby} disabled={loading}>
+              <Text style={styles.btnText}>Join nearby PC</Text>
+            </TouchableOpacity>
+            {nearby.map(({ url, name }) => (
+              <TouchableOpacity key={url} style={styles.secondaryBtn} onPress={() => joinNearby(url)}>
+                <Text style={styles.btnText}>{name}</Text>
+                <Text style={styles.approvalHint}>{url.replace("http://", "")}</Text>
+              </TouchableOpacity>
+            ))}
+            {approval && (
+              <View accessibilityLiveRegion="polite">
+                <Text style={styles.approvalHint}>
+                  On {approval.pcName}, click Approve nearby phone and check that this code matches.
+                </Text>
+                <Text style={styles.approvalCode}>{approval.code}</Text>
+              </View>
+            )}
+          </View>
+        )}
+
         <TouchableOpacity style={styles.primaryBtn} onPress={handleOpenScanner} disabled={loading}>
           <Text style={styles.btnText}>Scan QR Code on PC</Text>
         </TouchableOpacity>
@@ -197,6 +267,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 14,
   },
+  nearby: { marginBottom: 12 },
+  approvalHint: { color: "#cbd5e1", textAlign: "center", marginTop: 8 },
+  approvalCode: { color: "#f8fafc", textAlign: "center", fontSize: 26, fontWeight: "800", marginTop: 6 },
   btnText: { color: "#ffffff", fontSize: 15, fontWeight: "700" },
   dividerRow: { flexDirection: "row", alignItems: "center", marginVertical: 18 },
   dividerLine: { flex: 1, height: 1, backgroundColor: "#1f2937" },

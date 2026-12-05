@@ -2,6 +2,8 @@ import { NativeModules, PermissionsAndroid, Platform } from "react-native";
 import { PairingConfig } from "../types/clipboard";
 
 interface ClipSyncBackgroundNative {
+  discover(token: string): Promise<string | null>;
+  nearbyPcs(): Promise<string[]>;
   startService(
     baseUrl: string,
     token: string,
@@ -13,6 +15,16 @@ interface ClipSyncBackgroundNative {
 }
 
 const nativeMod = NativeModules.ClipSyncBackground as ClipSyncBackgroundNative | undefined;
+
+export const supportsNearbyPairing = typeof nativeMod?.nearbyPcs === "function";
+
+export async function findNearbyPcs(): Promise<string[]> {
+  return (await nativeMod?.nearbyPcs?.()) ?? [];
+}
+
+export async function discoverPairedPc(token: string): Promise<string | null> {
+  return (await nativeMod?.discover?.(token)) ?? null;
+}
 
 export function isBackgroundSyncSupported(): boolean {
   return Platform.OS === "android" && Boolean(nativeMod);
