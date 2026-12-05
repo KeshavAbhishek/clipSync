@@ -377,18 +377,77 @@ function buildModuleKt(pkg) {
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import java.io.File
 
 class ClipSyncBackgroundModule(
     reactContext: ReactApplicationContext
 ) : ReactContextBaseJavaModule(reactContext) {
 
     override fun getName(): String = "ClipSyncBackground"
+
+    @ReactMethod
+    fun hasDownloadFolder(folder: String, promise: Promise) {
+        val tree = Uri.parse(folder)
+        val resolver = reactApplicationContext.contentResolver
+        val available = try {
+            resolver.persistedUriPermissions.any { it.uri == tree && it.isWritePermission } &&
+                resolver.query(
+                    DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)),
+                    arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null
+                )?.use { it.moveToFirst() } == true
+        } catch (_: Exception) {
+            false
+        }
+        promise.resolve(available)
+    }
+
+    @ReactMethod
+    fun saveDownload(folder: String, source: String, name: String, mime: String, promise: Promise) {
+        Thread {
+            val resolver = reactApplicationContext.contentResolver
+            var created: Uri? = null
+            try {
+                val cache = reactApplicationContext.cacheDir.canonicalFile
+                val file = File(requireNotNull(Uri.parse(source).path)).canonicalFile
+                require(file.parentFile == cache)
+                val tree = Uri.parse(folder)
+                val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                val document = DocumentsContract.createDocument(resolver, parent, mime, name)
+                    ?: error("Could not create the download")
+                created = document
+                file.inputStream().use { input ->
+                    val output = resolver.openOutputStream(document, "w") ?: error("Cannot write to folder")
+                    output.use { input.copyTo(it) }
+                }
+                promise.resolve(document.toString())
+            } catch (e: Exception) {
+                created?.let { runCatching { DocumentsContract.deleteDocument(resolver, it) } }
+                promise.reject("SAVE_DOWNLOAD", e.message, e)
+            }
+        }.start()
+    }
+
+    @ReactMethod
+    fun openDownload(uri: String, mime: String, promise: Promise) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(Uri.parse(uri), mime)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            reactApplicationContext.startActivity(intent)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            promise.reject("OPEN_DOWNLOAD", e.message, e)
+        }
+    }
 
     @ReactMethod
     fun discover(token: String, promise: Promise) {

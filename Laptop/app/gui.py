@@ -132,6 +132,7 @@ class ClipSyncGUI:
             ),
             pystray.MenuItem("Open Web Companion", self._tray_open_web),
             pystray.MenuItem("Open Received Folder", self._tray_open_folder),
+            pystray.MenuItem("Change Download Folder", lambda *_: self.root.after(0, self._choose_download_folder)),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Quit", self._tray_quit),
         )
@@ -523,27 +524,31 @@ class ClipSyncGUI:
         progress_bar: ctk.CTkProgressBar,
         progress_lbl: ctk.CTkLabel,
     ) -> None:
+        if self._download_states.get(item_id, {}).get("active"):
+            return
+        if not self.config.download_destination and not self._choose_download_folder():
+            return
         self._download_states[item_id] = {"active": True, "done": False, "progress": 0.0, "status": "0%"}
         btn.configure(text="Downloading...", state="disabled")
         progress_frame.grid(row=3, column=0, padx=12, pady=(0, 10), sticky="ew")
         progress_bar.set(0.0)
         progress_lbl.configure(text="0%")
 
-        def _update_ui(ratio: float, text: str, done: bool = False) -> None:
+        def _update_ui(ratio: float, text: str, finished: bool = False, saved: bool = False) -> None:
             if self._closing:
                 return
             state = self._download_states.setdefault(item_id, {})
             state["progress"] = ratio
             state["status"] = text
-            state["active"] = not done
-            state["done"] = done
+            state["active"] = not finished
+            state["done"] = saved
             try:
                 if progress_bar.winfo_exists():
                     progress_bar.set(ratio)
                 if progress_lbl.winfo_exists():
                     progress_lbl.configure(text=text)
-                if done and btn.winfo_exists():
-                    btn.configure(text="Saved ✓", state="normal")
+                if finished and btn.winfo_exists():
+                    btn.configure(text="Saved ✓" if saved else "Download", state="normal")
             except Exception:
                 pass
 
@@ -556,13 +561,18 @@ class ClipSyncGUI:
                     lambda r=ratio, t=f"{pct}% ({_format_size(copied)} / {_format_size(total)})": _update_ui(r, t, False),
                 )
 
-            dest = self.store.save_item_to_downloads(item_id, progress_cb=_on_progress)
+            try:
+                dest = self.store.save_item_to_downloads(item_id, progress_cb=_on_progress)
+            except OSError:
+                self.root.after(0, lambda: _update_ui(0.0, "Cannot write to the download folder", True))
+                return
             if dest:
                 self.root.after(
                     0,
                     lambda name=dest.name: _update_ui(
                         1.0,
-                        f"100% • Saved to Downloads{os.sep}ClipSync{os.sep}{name}",
+                        f"100% • Saved {name}",
+                        True,
                         True,
                     ),
                 )
@@ -642,7 +652,26 @@ class ClipSyncGUI:
             pass
 
     def _open_downloads_folder(self) -> None:
-        self._open_file(str(self.config.storage_dir))
+        self._open_file(self.config.download_destination or str(self.config.storage_dir))
+
+    def _choose_download_folder(self) -> bool:
+        folder = filedialog.askdirectory(
+            parent=self.root,
+            title="Choose ClipSync download folder",
+            initialdir=self.config.download_destination or str(self.config.storage_dir),
+            mustexist=True,
+        )
+        if not folder:
+            return False
+        previous = self.config.download_destination
+        self.config.download_destination = folder
+        try:
+            self.config.save()
+        except OSError:
+            self.config.download_destination = previous
+            messagebox.showerror("Download folder", "Could not save your folder choice.", parent=self.root)
+            return False
+        return True
 
     def show_window(self) -> None:
         self.root.deiconify()

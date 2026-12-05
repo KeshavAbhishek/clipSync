@@ -34,6 +34,12 @@ import {
   startBackgroundSync,
   stopBackgroundSync,
 } from "../services/backgroundSync";
+import {
+  openSavedDownload,
+  saveToDownloadFolder,
+  selectDownloadFolder,
+  supportsDownloadFolder,
+} from "../services/downloadFolder";
 import { ClipboardItem, PairingConfig } from "../types/clipboard";
 
 interface Props {
@@ -87,6 +93,7 @@ export default function SyncScreen({ config: pairing, onUnpair }: Props) {
   const [toast, setToast] = useState<string | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const activeDownloads = useRef(new Set<string>());
   const lastPhoneClipRef = useRef<string>("");
   const lastPhoneImageSigRef = useRef<string>("");
   const lastAutoCopiedIdRef = useRef<string>("");
@@ -432,28 +439,40 @@ export default function SyncScreen({ config: pairing, onUnpair }: Props) {
   };
 
   const handleDownloadFile = async (item: ClipboardItem) => {
-    if (!item.file_url) return;
+    if (!item.file_url || activeDownloads.current.has(item.id)) return;
     const existing = downloads[item.id];
     if (existing?.done && existing.localUri) {
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(existing.localUri);
+      try {
+        if (supportsDownloadFolder) {
+          await openSavedDownload(existing.localUri, item.mime_type);
+        } else if (await Sharing.isAvailableAsync()) {
+          await Sharing.shareAsync(existing.localUri);
+        }
+      } catch {
+        Alert.alert("Could not open file", "You can open the saved file from your file manager.");
       }
       return;
     }
 
     const remote = `${config.baseUrl}${item.file_url}?token=${encodeURIComponent(config.token)}&download=1`;
-    const safeName = item.content.replace(/[^A-Za-z0-9._-]+/g, "_") || "download.bin";
-    const localUri = `${FileSystem.documentDirectory || FileSystem.cacheDirectory}${item.id.slice(0, 8)}_${safeName}`;
+    const filename = item.content.split(/[\\/]/).pop()?.trim();
+    const safeName = filename && filename !== "." && filename !== ".." ? filename : "download.bin";
+    const directory = supportsDownloadFolder ? FileSystem.cacheDirectory : FileSystem.documentDirectory;
+    const localUri = `${directory}${item.id.slice(0, 8)}_download`;
 
+    activeDownloads.current.add(item.id);
     setDownloads((prev) => ({
       ...prev,
       [item.id]: { active: true, done: false, progress: 0, written: 0, total: item.size || 0 },
     }));
 
     try {
+      const folder = supportsDownloadFolder ? await selectDownloadFolder() : null;
+      if (supportsDownloadFolder && !folder) return;
+      if (!directory) throw new Error("Download storage unavailable.");
       const downloadResumable = FileSystem.createDownloadResumable(
         remote,
-        localUri,
+        folder ? localUri : `${localUri}_${encodeURIComponent(safeName)}`,
         {},
         (dp) => {
           const total = dp.totalBytesExpectedToWrite > 0 ? dp.totalBytesExpectedToWrite : item.size || 0;
@@ -472,7 +491,8 @@ export default function SyncScreen({ config: pairing, onUnpair }: Props) {
       );
 
       const res = await downloadResumable.downloadAsync();
-      if (!res?.uri) throw new Error("Empty download result");
+      if (!res?.uri || res.status < 200 || res.status >= 300) throw new Error("Download failed.");
+      const savedUri = folder ? await saveToDownloadFolder(folder, res.uri, safeName, item.mime_type) : res.uri;
 
       setDownloads((prev) => ({
         ...prev,
@@ -482,21 +502,27 @@ export default function SyncScreen({ config: pairing, onUnpair }: Props) {
           progress: 1,
           written: item.size || 0,
           total: item.size || 0,
-          localUri: res.uri,
+          localUri: savedUri,
         },
       }));
-      showToast("Download complete");
+      showToast(folder ? "Saved to your download folder" : "Download complete");
 
-      if (await Sharing.isAvailableAsync()) {
+      if (!folder && await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(res.uri);
       }
     } catch {
+      Alert.alert("Download failed", "Check the PC connection and that the download folder is writable.");
+    } finally {
+      if (supportsDownloadFolder && directory) {
+        await FileSystem.deleteAsync(localUri, { idempotent: true }).catch(() => {});
+      }
+      activeDownloads.current.delete(item.id);
       setDownloads((prev) => {
+        if (prev[item.id]?.done) return prev;
         const next = { ...prev };
         delete next[item.id];
         return next;
       });
-      Alert.alert("Download Failed", "Could not download file from PC.");
     }
   };
 
@@ -596,7 +622,7 @@ export default function SyncScreen({ config: pairing, onUnpair }: Props) {
               disabled={Boolean(dlState?.active)}
             >
               <Text style={styles.downloadBtnText}>
-                {dlState?.active ? `Downloading ${pct}%` : dlState?.done ? "Open / Save ✓" : "Download"}
+                {dlState?.active ? `Downloading ${pct}%` : dlState?.done ? "Open ✓" : "Download"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -609,7 +635,7 @@ export default function SyncScreen({ config: pairing, onUnpair }: Props) {
             disabled={Boolean(dlState?.active)}
           >
             <Text style={styles.downloadBtnText}>
-              {dlState?.active ? `Downloading ${pct}%` : dlState?.done ? "Open / Save ✓" : "Download File"}
+              {dlState?.active ? `Downloading ${pct}%` : dlState?.done ? "Open ✓" : "Download File"}
             </Text>
           </TouchableOpacity>
         )}
@@ -702,6 +728,20 @@ export default function SyncScreen({ config: pairing, onUnpair }: Props) {
                 <Text style={styles.switchLabel}>Background sync service (PC → Phone)</Text>
                 <Switch value={bgSyncEnabled} onValueChange={setBgSyncEnabled} />
               </View>
+            )}
+            {supportsDownloadFolder && (
+              <TouchableOpacity
+                style={styles.switchRow}
+                onPress={async () => {
+                  try {
+                    if (await selectDownloadFolder(true)) showToast("Download folder updated");
+                  } catch {
+                    Alert.alert("Download folder", "Could not save your folder choice.");
+                  }
+                }}
+              >
+                <Text style={styles.switchLabel}>Change download folder</Text>
+              </TouchableOpacity>
             )}
           </View>
         )}

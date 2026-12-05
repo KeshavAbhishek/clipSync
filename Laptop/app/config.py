@@ -113,6 +113,7 @@ class AppConfig:
     token: str = ""
     device_name: str = ""
     downloads_dir: str = ""
+    download_destination: str = ""
     history_limit: int = HISTORY_LIMIT
     auto_sync_clipboard: bool = True
     windows_startup_configured: bool = False
@@ -151,6 +152,7 @@ class AppConfig:
                     token=str(raw.get("token", "")),
                     device_name=str(raw.get("device_name", "")),
                     downloads_dir=str(raw.get("downloads_dir", "")),
+                    download_destination=str(raw.get("download_destination", "")),
                     history_limit=int(raw.get("history_limit", HISTORY_LIMIT)),
                     auto_sync_clipboard=bool(raw.get("auto_sync_clipboard", True)),
                     windows_startup_configured=bool(raw.get("windows_startup_configured", False)),

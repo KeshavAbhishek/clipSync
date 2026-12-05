@@ -25,6 +25,8 @@ Pair once. When both devices return to the same Wi-Fi, the Android app reconnect
 
 > **Using an iPhone or don't want to install an APK?** Simply scan the PC's QR code with your phone's default Camera app to open the built-in **Web/PWA Companion** directly in Safari or Chrome.
 
+The first time you select **Download** in the Windows or Android app, choose a folder on that device. ClipSync remembers it for later downloads. Use **Change Download Folder** in the Windows tray menu or **Change download folder** in Android settings to pick a different location.
+
 ---
 
 ## Features

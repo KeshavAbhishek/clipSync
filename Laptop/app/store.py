@@ -229,7 +229,7 @@ class ClipboardStore:
         item_id: str,
         progress_cb: Optional[Callable[[int, int], None]] = None,
     ) -> Optional[Path]:
-        """Copy an item's file to Downloads/ClipSync with chunked progress callbacks."""
+        """Copy an item's file to the download folder with chunked progress callbacks."""
         item = self.get_item(item_id)
         if not item or not item.file_path:
             return None
@@ -237,32 +237,36 @@ class ClipboardStore:
         if not src.exists():
             return None
 
-        dest_dir = self.config.storage_dir
-        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest_dir = Path(self.config.download_destination) if self.config.download_destination else self.config.storage_dir
         safe_name = sanitize_filename(item.content, "download.bin")
         dest = dest_dir / safe_name
-        if dest.exists() and dest.resolve() != src.resolve():
-            stem = dest.stem
-            suffix = dest.suffix
-            counter = 1
-            while (dest_dir / f"{stem} ({counter}){suffix}").exists():
-                counter += 1
-            dest = dest_dir / f"{stem} ({counter}){suffix}"
-
         total = src.stat().st_size
         if dest.resolve() == src.resolve():
             if progress_cb:
                 progress_cb(total, total)
             return dest
 
+        stem, suffix = dest.stem, dest.suffix
+        counter = 1
+        while True:
+            try:
+                output = dest.open("xb")
+                break
+            except FileExistsError:
+                dest = dest_dir / f"{stem} ({counter}){suffix}"
+                counter += 1
+
         copied = 0
-        chunk_size = 64 * 1024
-        with src.open("rb") as f_in, dest.open("wb") as f_out:
-            while chunk := f_in.read(chunk_size):
-                f_out.write(chunk)
-                copied += len(chunk)
-                if progress_cb:
-                    progress_cb(copied, total)
+        try:
+            with output, src.open("rb") as f_in:
+                while chunk := f_in.read(64 * 1024):
+                    output.write(chunk)
+                    copied += len(chunk)
+                    if progress_cb:
+                        progress_cb(copied, total)
+        except Exception:
+            dest.unlink(missing_ok=True)
+            raise
         if total == 0 and progress_cb:
             progress_cb(0, 0)
         return dest

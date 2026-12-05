@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import io
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import pytest
 from PIL import Image
 from fastapi.testclient import TestClient
 
@@ -224,3 +226,27 @@ def test_screenshot_pixel_hash_dedup_and_chunked_download(tmp_path: Path):
     assert saved.read_bytes() == payload
     assert len(progress_events) >= 2
     assert progress_events[-1] == (len(payload), len(payload))
+
+
+def test_downloads_reuse_the_selected_folder_without_overwriting(tmp_path: Path):
+    _, cfg, store, _ = make_test_client(tmp_path)
+    folder = tmp_path / "My download folder"
+    folder.mkdir()
+    cfg.download_destination = str(folder)
+    config_path = tmp_path / "config.json"
+    cfg.save(config_path)
+    assert AppConfig.load(config_path).download_destination == str(folder)
+
+    item = store.add_bytes_file(b"new", "report.txt", None, "Android", write_to_pc_clipboard=False)
+    original = folder / "report.txt"
+    original.write_bytes(b"original")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        saved = list(pool.map(store.save_item_to_downloads, [item.id, item.id]))
+    assert set(saved) == {folder / "report (1).txt", folder / "report (2).txt"}
+    assert all(path.read_bytes() == b"new" for path in saved)
+    assert original.read_bytes() == b"original"
+
+    cfg.download_destination = str(tmp_path / "unavailable")
+    with pytest.raises(FileNotFoundError):
+        store.save_item_to_downloads(item.id)
+    assert not (cfg.storage_dir / "report.txt").exists()
